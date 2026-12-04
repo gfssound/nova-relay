@@ -11,6 +11,10 @@ it streams; 3.5 s without one and it drops the computer.
                 (Ferris's Pi capture, Nov 15), and doesn't answer
   env ECHO=1     the line loops back everything the computer sends, exactly, and the Nova says nothing
   env FREEZE=1   with BOOT: if anything arrived while it was starting up, it freezes 0.3 s after its first answer
+  env FW=5.26    send the Nova's version text ("NOVA1 v5.26 sn010140") every 2 s while serving
+  env RX=1       with FW 5.26+: forward two MRX modules' frames (receiver 0 dual: ANNA, MARCUS; receiver 1: DEV on A
+                 with a low battery and recording, B with no transmitter) for 3 s after each cMODEBYTES (0x06), as
+                 Zaxcom's notes describe; RXDROP=12 drops ANNA's lock for 2 s at 12 s
 Settings and stream frames come from a real capture's RX lines (settings: its CMD 55 frames other than status 142-145)."""
 import os, pty, re, sys, time, select, datetime
 cap, out_path, dur = sys.argv[1], sys.argv[2], float(sys.argv[3])
@@ -18,7 +22,23 @@ DELAY = float(os.environ.get('DELAY', '0.3'))
 MID = os.environ.get('MID') == '1'
 DEMO = float(os.environ.get('DEMO', '0'))
 BOOT = float(os.environ.get('BOOT', '0')); FREEZE = os.environ.get('FREEZE') == '1'; ECHO = os.environ.get('ECHO') == '1'
-import random; random.seed(7)
+import random, struct; random.seed(7)
+FW = os.environ.get('FW'); RXON = os.environ.get('RX') == '1'; RXDROP = float(os.environ.get('RXDROP', '0'))
+def pk(cmd, data, src=0, dst=0):   # AA SUM LEN SRC DST CMD (one-byte LEN, as Zaxcom's pack)
+    body = bytes([len(data), src, dst, cmd]) + data
+    return bytes([0xAA, sum(body) & 0xFF]) + body
+def ql(rf, batt, lock, single, trans, freq, aud):
+    b = bytearray(18)
+    b[0], b[1] = rf; b[2], b[4] = aud[0] & 0xFF, aud[0] & 0xFF; b[7], b[8] = aud[1] & 0xFF, aud[1] & 0xFF
+    b[3] = 1 | (0x40 if lock[0] else 0) | (0x80 if lock[1] else 0); b[5] = 1 | (0x10 if single else 0) | 0x80
+    b[6] = (batt[0] & 15) | ((batt[1] & 15) << 4); struct.pack_into('<HH', b, 12, freq[0], freq[1]); b[16] = trans[0] | (trans[1] << 2)
+    return bytes(b)
+def sub(names):
+    out = b''
+    for uid, nm in names:
+        p = bytearray(52); p[23] = uid; p[24:24 + 15] = nm.ljust(15, '_').encode()[:15]; out += bytes(p)
+    return out
+rx_until = 0; last_ql = 0; last_sub = 0; last_ver = 0; rx_asks = 0
 fed = 0; echoes = []; frozen = False; answered_at = None   # >0: the Nova has the Touch option, which licenses PCnovaT clients only; others are cut off after DEMO s
 kind = None; served_at = None
 frames = []
@@ -80,6 +100,10 @@ while time.time() - start < dur:
             if len(buf) - k < 6 + n: break
             f = buf[k:k + 6 + n]; buf = buf[k + 6 + n:]
             out.write('%.3f %s\n' % (now - start, f.hex(' ').upper())); out.flush()
+            if f[5] == 0x06 and RXON:
+                rx_asks += 1; rx_until = now + 3
+                if rx_asks == 1: note('receivers asked for (cMODEBYTES %s)' % f[6:].hex(' '))
+            if f[5] == 0x04: note('cCHANNEL to receiver %d: A %d B %d' % (f[4], struct.unpack('<i', f[6:10])[0], struct.unpack('<i', f[10:14])[0]))
             if f[5] == 0x20 and n > 1:                      # a hello with text
                 txt = f[6:].split(b'\0')[0].decode('latin1', 'replace')
                 if kind != txt: kind = txt; note('hello as ' + txt)
@@ -121,5 +145,15 @@ while time.time() - start < dur:
     if DEMO and pc and served_at and not (kind or '').startswith('PCnovaT') and now - served_at > DEMO:
         if pc: note('DEMO MODE HAS ENDED for ' + str(kind)); pc = False; served_at = None; dump_at = None; last_hello = None; mid = False
         DEMO_DONE = True
+    if pc and FW and now - last_ver >= 2:
+        os.write(m, pk(0x20, ('NOVA1 v%s sn010140' % FW).encode() + b'\0')); last_ver = now
+    if pc and RXON and FW and float(FW) >= 5.26 and now < rx_until:
+        if now - last_ql >= 0.2:
+            last_ql = now; t = now - start; drop = RXDROP and RXDROP <= t < RXDROP + 2
+            os.write(m, pk(0x00, ql((72 - int(t) % 5, 61), (12, 10), (not drop, True), False, (1, 1), (5543, 5559), (8, -4)), src=0))
+            os.write(m, pk(0x00, ql((50, 30), (3, 0), (True, False), False, (3, 0), (5600, 5622), (2, -100)), src=1))
+        if now - last_sub >= 1:
+            last_sub = now
+            os.write(m, pk(0x03, sub([(5, 'ANNA'), (6, 'MARCUS')]), src=0)); os.write(m, pk(0x03, sub([(7, 'DEV'), (0, '')]), src=1))
     if pc and now - last_send >= 0.02 and stream:
         os.write(m, stream[si % len(stream)]); si += 1; last_send = now

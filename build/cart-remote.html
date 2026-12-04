@@ -1295,6 +1295,9 @@ body[data-view="wireless"] main{overflow:hidden}
 @keyframes wxw{0%,100%{opacity:.18}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.wx-wait .wi path{animation:none}}
 .wx-wait h2 b{font-weight:inherit;white-space:nowrap}
+.wx-wait .wn{margin:-4px 0 0;color:var(--muted);font:500 clamp(14px,1.3vw,18px)/1.4 var(--f-body,inherit)}
+.wx-wait .wn b{color:var(--fg);font-weight:700}
+.wx.ro .wx-seg,.wx.ro .rmode{display:none!important}
 .wx-wait h2{margin:0;font:800 clamp(24px,3.2vw,44px)/1.1 var(--f-display);letter-spacing:.04em;color:var(--fg)}
 .wx-wait .ws{margin:0;display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:99px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font:700 clamp(13px,1.2vw,17px) var(--f-display);letter-spacing:.12em;text-transform:uppercase}
 .wx-wait .ws i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:wxp 1.2s ease-in-out infinite}
@@ -3943,7 +3946,7 @@ function homeConsole(){
       /* Nov 21 (Ferris: "the layout I just made in the meters artifact"): the extras where meterExtras() puts them.
          Wireless (REC, battery, RF) from the Wireless page's example transmitters in the prototype (RX n = channel n);
          the installed app has no RX-12 data yet, so those stay empty there. */
-      let wxc = null; try{ wxc = EXAMPLE && ch != null && ch >= 14 && ch <= 21 ? WX.ch(ch - 14) : null; }catch(e){}
+      let wxc = null; try{ wxc = (EXAMPLE || WX.isLive()) && ch != null && ch >= 14 && ch <= 21 ? WX.ch(ch - 14) : null; }catch(e){}   /* Dec 3: the installed app's from the Nova's receivers */
       const rxi = ch != null && ch >= 14 && ch <= 21 ? ch - 14 : null, MX = meterExtras();
       const item0 = k => {
         if(k === "num") return h("span", {class:"xi xnm"}, typeof s.num === "number" ? String(s.num).padStart(2, "0") : s.num,
@@ -3964,9 +3967,14 @@ function homeConsole(){
           bind("ui.txstate", [], p); return e; }
         if(!wxc) return null;
         const c = wxc;
-        if(k === "bat") return h("span", {class:"xi wbat" + (c.off ? " off" : c.lowb ? " low" : ""), style:`--bp:${c.off ? 0 : c.bat}%`, title:c.off ? "No transmitter" : `Battery ${c.bat}%`}, h("i"), h("b", null, c.off ? "\u2014" : c.bat + "%"));
-        if(k === "rf"){ const bars = h("span", {class:"xi wrf" + (c.rf < 45 ? " weak" : ""), title:c.off ? "No RF" : `RF ${c.rf}%`}, ...[1,2,3,4,5].map(q => h("s", {class:c.rf >= q * 18 ? "on" : "", style:`height:${20 * q}%`})));
-          return bars; }
+        if(k === "bat"){ const b = h("b"), e = h("span", {class:"xi wbat"}, h("i"), b); let last = null;   /* Dec 3: follows the receiver (live) */
+          const p = () => { const st = c.off ? "off" : c.bat + (c.lowb ? "l" : ""); if(st === last) return; last = st;
+            e.className = "xi wbat" + (c.off ? " off" : c.lowb ? " low" : ""); e.style.setProperty("--bp", (c.off ? 0 : c.bat) + "%"); e.title = c.off ? "No transmitter" : `Battery ${c.bat}%`; b.textContent = c.off ? "\u2014" : c.bat + "%"; };
+          p(); hooks.push(p); return e; }
+        if(k === "rf"){ const ss = [1,2,3,4,5].map(q => h("s", {style:`height:${20 * q}%`})), bars = h("span", {class:"xi wrf"}, ...ss); let last = null;
+          const p = () => { const st = c.off ? -1 : c.rf; if(st === last) return; last = st;
+            bars.className = "xi wrf" + (c.rf < 45 ? " weak" : ""); bars.title = c.off ? "No RF" : `RF ${c.rf}%`; ss.forEach((e, q) => e.className = c.rf >= (q + 1) * 18 ? "on" : ""); };
+          p(); hooks.push(p); return bars; }
         if(k === "rec"){ const e = h("span", {class:"xi wrec"}); let last = "";
           const p = () => { const on = WX.recOn(c), st = c.off ? "off" : on ? "on" : ""; if(st === last && e.firstChild) return; last = st;
             e.className = "xi wrec " + st; e.replaceChildren(c.off ? h("span", {class:"t"}, "NO RF") : h("span", {class:"d"}, on ? "\u25cf" : "\u25a0"), c.off ? "" : h("span", {class:"t"}, on ? "REC" : "STOP")); };
@@ -5649,7 +5657,11 @@ const WX = (() => {
     ["PLANT 1",55,mk(21,59),[],0,-38],["PLANT 2",48,mk(22,57),[],0,-36],["",0,mk(23,63,(k, x) => k >= 41 ? 30 : x),[],"LOST",-99],["",0,Array(N60).fill(30),[],"NONE",-99]
   ];
   let zz = 1;
-  const CH = S.map((a, i) => {
+  /* Dec 3 (Ferris: "add the Nova receivers to that same wireless tab"): the installed app starts with empty channels and
+     fills RX 1-8 from the Nova's own receivers (Nova firmware 5.26+, via the cart computer: WX.feed). */
+  const blank = i => ({i, label:(Math.floor(i / 2) + 1) + (i % 2 ? "B" : "A"), name:"", bat:0, v:Array(N60).fill(30), drops:[], follow:false, lost:false, none:true, off:true,
+    rf:0, low:null, lowb:false, why:"No transmitter heard on this channel", lv:-99, lvNow:-99, tx:"\u2014", zid:"", freq:"\u2014", transport:0});
+  const CH = !EXAMPLE ? Array.from({length:MAX}, (_, i) => blank(i)) : S.map((a, i) => {
     const [name, bat, v, drops, follow, lv] = a, lost = follow === "LOST", none = follow === "NONE", off = lost || none;
     const vv = v.map((x, k) => drops.includes(k) ? 31 : x), seen = vv.filter((x, k) => !drops.includes(k) && (!lost || k < 41));
     const rf = off ? 0 : Math.round((vv[N60 - 1] - 30) * 2), low = none ? null : Math.round((Math.min(...seen) - 30) * 2), lowb = !off && bat <= 25;
@@ -5665,6 +5677,7 @@ const WX = (() => {
      four dual receivers (8); the Nova's own receivers are RX 1-8. Until the receiver code is in (Howy), the prototype
      has a preview switch for the receiver and, for an RX-12, how many modules. */
   const DEVS = {none:{name:"", fixed:8, wait:true}, nova:{name:"NOVA RX", fixed:8}, rx8:{name:"RX-8", fixed:8}, rx12:{name:"RX-12"}};
+  let liveOn = false, onLive = null;
   let dev = EXAMPLE ? "rx12" : "none", mods = 12, count = 24, sel = 2, detail = false;
   try{ const s = JSON.parse(localStorage.getItem("cart-remote-wx") || "{}");
     if(EXAMPLE && DEVS[s.dev]) dev = s.dev; if(s.mods >= 1 && s.mods <= 12) mods = s.mods; else if(s.count >= 1 && s.count <= MAX) mods = Math.ceil(s.count / 2);
@@ -5679,7 +5692,8 @@ const WX = (() => {
   try{ const r = JSON.parse(localStorage.getItem("cart-remote-wx-rx") || "null"); if(Array.isArray(r)) r.forEach((x, i) => { if(RXM[i] && x){ RXM[i].mode = x.mode === "XR" ? "XR" : "ZHD"; RXM[i].dual = x.dual !== false; } }); }catch(e){}
   const saveRx = () => { try{ localStorage.setItem("cart-remote-wx-rx", JSON.stringify(RXM)); }catch(e){} };
   const shown = i => i < count && ((i & 1) === 0 || RXM[i >> 1].dual);
-  const FQ_MIN = 470, FQ_MAX = 614, FQ_STEP = 0.1;   /* MHz; the receiver's own tuning range will come from cRXFORMAT */
+  const FQ_MIN = 470, FQ_STEP = 0.1;   /* MHz; an RX-12's own tuning range will come from cRXFORMAT */
+  const fqMax = () => dev === "nova" ? 849.9 : 614;   /* Dec 3: the Nova's receivers take 470.0-849.9 (Zaxcom's 5.26 notes) */
   const segs = r => `<span class="wx-seg" data-r="${r}" data-k="mode" role="group" aria-label="Receiver ${r + 1} modulation"><button type="button" data-v="ZHD">ZHD</button><button type="button" data-v="XR">XR</button></span><span class="wx-seg" data-r="${r}" data-k="dual" role="group" aria-label="Receiver ${r + 1} single or dual"><button type="button" data-v="0">SINGLE</button><button type="button" data-v="1">DUAL</button></span>`;
   count = devCount();
   const save = () => { try{ localStorage.setItem("cart-remote-wx", JSON.stringify({dev, mods, detail})); }catch(e){} };
@@ -5694,14 +5708,14 @@ const WX = (() => {
   }
   bind("ui.exp.wireless", [], paintRxPill, true);
   const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-  const recOn = c => !c.off && c.follow && sim.state === "RECORDING";
+  const recOn = c => !c.off && (liveOn ? c.transport === 3 : c.follow && sim.state === "RECORDING");   /* live: the transmitter's own record state */
   const recTxt = c => recOn(c) ? "● REC" : c.off ? "NO RF" : "STOP", recCls = c => recOn(c) ? "on" : c.off ? "off" : "";
   const batC = c => c.off ? "var(--dim)" : c.lowb ? "var(--warn)" : "var(--ok)";
   const labCls = c => c.off ? "off" : c.lowb ? "low" : "";
   const rfBars = c => [1,2,3,4,5].map(k => `<s class="${c.rf >= k * 18 ? "on" : ""}" style="height:${20 * k}%"></s>`).join("");
   const lvColor = c => c.off ? "var(--dim)" : c.lvNow > -10 ? "var(--rec)" : c.lvNow > -20 ? "var(--warn)" : "var(--fg)";
   const stat = c => c.none ? `<span>now <b>—</b></span><span style="color:var(--rec)">never locked</span>`
-    : `<span>now <b style="color:${c.off ? "var(--muted)" : c.rf < 45 ? "var(--warn)" : "var(--wx-name)"}">${c.off ? "—" : c.rf + "%"}</b></span><span>low <b style="color:var(--fg)">${c.low}%</b></span><b style="color:${c.lost ? "var(--warn)" : c.drops.length ? "var(--rec)" : "var(--muted)"}">${c.lost ? "lost 9 min ago" : c.drops.length + (c.drops.length === 1 ? " drop" : " drops")}</b>`;
+    : `<span>now <b style="color:${c.off ? "var(--muted)" : c.rf < 45 ? "var(--warn)" : "var(--wx-name)"}">${c.off ? "—" : c.rf + "%"}</b></span><span>low <b style="color:var(--fg)">${c.low}%</b></span><b style="color:${c.lost ? "var(--warn)" : c.drops.length ? "var(--rec)" : "var(--muted)"}">${c.lost ? (c.lostTxt || "lost 9 min ago") : c.drops.length + (c.drops.length === 1 ? " drop" : " drops")}</b>`;
   /* Nov 21 (Ferris: "Reduce the size of RX channel label and put the ZNet ID underneath. Also make sure name is always
      visible"): the channel box is smaller with the ZNet ID under it; the TX number gives way before the name does. */
   const head = c => `<div class="hd"><span class="lw"><span class="lab ${labCls(c)}">${c.label}</span>${c.zid ? `<span class="zid">${c.zid}</span>` : ""}</span><div class="who"><div class="l1"><span class="tx">TX ${c.tx}</span></div><div class="nm ${c.off ? "off" : ""}">${esc(c.off ? "NO TRANSMITTER" : c.name)}</div><span class="nx">${batHTML(c)}${rfHTML(c)}</span></div><span class="hr"><span class="rc ${recCls(c)}">${recTxt(c)}</span><button type="button" class="fq" data-fi="${c.i}" aria-label="Frequency ${c.freq} MHz, change">${c.freq}</button></span></div>`;   /* Nov 21 (Ferris): frequency under REC, always shown, tap to change */
@@ -5726,8 +5740,9 @@ const WX = (() => {
     const {g, w, h:hh, d} = prep(cv), P = wxPal(), cyan = P.trk;
     const n = w / d / N60 < 5 ? 30 : N60, gap = (w / n) > 4 * d ? Math.round(d) : 0, bw = (w - gap * (n - 1)) / n, step = N60 / n;
     for(let j = 0; j < n; j++){
-      const ks = Array.from({length:step}, (_, q) => j * step + q), dr = ks.some(k => c.drops.includes(k)), gone = c.none || (c.lost && ks[0] >= 41);
-      const s = Math.max(0, Math.min(1, (Math.min(...ks.map(k => c.v[k])) - 38) / 30));
+      const ks = Array.from({length:step}, (_, q) => j * step + q), dr = ks.some(k => c.drops.includes(k)), gone = c.none || (c.lost && ks[0] >= (c.lostAt ?? 41)) || (liveOn && ks.every(k => c.v[k] <= 30 && !c.drops.includes(k)));   /* Dec 3: live, a slot with nothing heard (before the Nova was connected) is flat */
+      const vs = ks.map(k => c.v[k]), heard = liveOn ? vs.filter(x => x > 30) : vs;   /* live: a half-empty bar shows what was heard */
+      const s = Math.max(0, Math.min(1, (Math.min(...(heard.length ? heard : vs)) - 38) / 30));
       const bh = gone ? Math.max(1, 2 * d) : dr ? hh : Math.round(hh * (.1 + .9 * s));
       g.fillStyle = gone ? P.line : dr ? P.rec : s < .45 ? P.warn : cyan;
       const x0 = Math.round(j * (bw + gap)), x1 = j === n - 1 ? w : Math.round((j + 1) * (bw + gap)) - gap;
@@ -5766,7 +5781,7 @@ const WX = (() => {
       <label class="wx-sw"><input type="checkbox" id="wxDet"><span></span>Detailed View</label></div>
       <div class="wx-body"><div class="wx-wrap"><div class="wx-grid"></div></div><aside class="wx-det" aria-live="polite" hidden></aside></div>
       <div class="wx-wait" role="status"><div class="wi" aria-hidden="true"><svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><path class="w3" d="M27 45a46 46 0 0 1 66 0"/><path class="w2" d="M38 56a30 30 0 0 1 44 0"/><path class="w1" d="M49 67a14 14 0 0 1 22 0"/></g><rect x="30" y="80" width="60" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="44" cy="91" r="3.5" fill="currentColor"/><path d="M60 91h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
-        <h2>Connect an <b>RX-8</b> or <b>RX-12</b></h2><p class="ws"><i></i>Waiting for a receiver</p></div>`;
+        <h2>Connect an <b>RX-8</b> or <b>RX-12</b></h2><p class="wn">or connect a <b>Nova</b> with firmware 5.26 or later to see its own receivers</p><p class="ws"><i></i>Waiting for a receiver</p></div>`;
     const q = s => root.querySelector(s), grid = q(".wx-grid"), wrap = q(".wx-wrap"), det = q(".wx-det"), out = q("output"), devSel = q(".wx-sim select"), sw = q("#wxDet");
     if(!EXAMPLE) q(".wx-sim").style.display = "none";   /* the preview picker is the prototype's stand-in for a real receiver */
     const tiles = new Map(), cards = new Map(), holds = new Map(); let cyan = "#5ccfff";
@@ -5859,6 +5874,19 @@ const WX = (() => {
       det.querySelector(".dfq").addEventListener("click", e => openFreq(c.i, e.currentTarget));
       requestAnimationFrame(() => { const t = det.querySelector(".dtc"); if(t) drawTrack(t, c, cyan); });
     }
+    /* Dec 3: a receiver report came in (WX.feed): repaint what changed */
+    function refresh(){
+      root.classList.toggle("ro", dev === "nova");
+      if(devSel.value !== dev || root.classList.contains("waiting") !== !!DEVS[dev].wait) setDev(dev); else layout();
+      tiles.forEach((el, i) => { const c = CH[i], nh = head(c), hd = el.querySelector(".hd");
+        if(hd && el._h !== nh){ el._h = nh; const t = document.createElement("div"); t.innerHTML = nh; hd.replaceWith(t.firstElementChild); fitName(el);
+          el.setAttribute("aria-label", `Channel ${c.label}, ${c.off ? "no transmitter" : c.name}`); }
+        const ns = `<span class="lbl">SIGNAL \u00b7 30 MIN</span>${stat(c)}`, th = el.querySelector(".th"); if(th && el._s !== ns){ el._s = ns; th.innerHTML = ns; }
+        const t = el.querySelector(".tc"); if(t && t.offsetParent) drawTrack(t, c); });
+      cards.forEach((el, r) => paintModes(el, r));
+      if(detail) renderDetail();
+    }
+    onLive = () => { if(!root.isConnected){ onLive = null; return; } refresh(); };
     function select(i){ sel = i; tiles.forEach((el, k) => el.classList.toggle("sel", k === sel)); renderDetail(); }
     /* Nov 21 (Ferris: "Remove the smaller texts and only show the receiver type and connection status"): no counts or summary */
     function summary(){}
@@ -5869,7 +5897,7 @@ const WX = (() => {
       devSel.value = dev; paintRxPill();
       /* Nov 21 (Ferris): with only a Nova connected the page waits for an RX-8 or RX-12; a Nova's own receivers (if
          that comes) need no header, as the Nova's connection already shows at the top */
-      root.classList.toggle("waiting", !!DEVS[dev].wait);
+      root.classList.toggle("waiting", !!DEVS[dev].wait); root.classList.toggle("ro", dev === "nova");   /* Dec 3: the Nova's receivers' modes are set on the Nova */
       paintCount();
       q(".wx-mods").hidden = !!DEVS[dev].fixed; q(".wx-sw").hidden = dev !== "rx12"; renderDetail(); out.textContent = mods; q(".m").disabled = mods <= 1; q(".p").disabled = mods >= 12;
       if(sel >= count) select(count - 1);
@@ -5884,7 +5912,7 @@ const WX = (() => {
     }
     /* mode switches anywhere on the page (card headers, compact toggles, detail panel) */
     root.addEventListener("click", e => {
-      const b = e.target.closest(".wx-seg[data-r] button, .rm[data-r]"); if(!b) return;
+      const b = e.target.closest(".wx-seg[data-r] button, .rm[data-r]"); if(!b || dev === "nova") return;   /* Dec 3: the Nova's receivers show their modes; they're set on the Nova */
       const g = b.classList.contains("rm") ? b : b.parentNode, r = +g.dataset.r, k = g.dataset.k, m = RXM[r];
       if(k === "mode") m.mode = b.classList.contains("rm") ? (m.mode === "ZHD" ? "XR" : "ZHD") : b.dataset.v;
       else { const was = m.dual; m.dual = b.classList.contains("rm") ? !m.dual : b.dataset.v === "1"; if(!m.dual && sel === 2 * r + 1) select(2 * r); if(was !== m.dual) toast(`Receiver ${r + 1}: ${m.dual ? `dual, ${r + 1}A and ${r + 1}B` : `single, ${r + 1}A only`}`); }
@@ -5903,12 +5931,14 @@ const WX = (() => {
         <div class="fb"><button type="button" class="btn small fcl">Cancel</button><button type="button" class="btn small primary fok">Set</button></div>`;
       root.appendChild(fpop);
       const inp = fpop.querySelector("input"), ok = fpop.querySelector(".fok");
-      const val = () => { const v = parseFloat(inp.value.replace(",", ".")); return Number.isFinite(v) && v >= FQ_MIN && v <= FQ_MAX ? v : null; };
+      const FQ_MAX = fqMax(), val = () => { const v = parseFloat(inp.value.replace(",", ".")); return Number.isFinite(v) && v >= FQ_MIN && v <= FQ_MAX ? v : null; };
       const check = () => { const v = val(); inp.classList.toggle("bad", v == null); ok.disabled = v == null; };
-      const step = d => { const v = val() ?? parseFloat(c.freq); inp.value = Math.min(FQ_MAX, Math.max(FQ_MIN, Math.round((v + d) * 10) / 10)).toFixed(3); check(); };
+      const step = d => { const v = val() ?? (parseFloat(c.freq) || FQ_MIN); inp.value = Math.min(FQ_MAX, Math.max(FQ_MIN, Math.round((v + d) * 10) / 10)).toFixed(3); check(); };
       fpop.querySelector(".fdn").addEventListener("click", () => step(-FQ_STEP)); fpop.querySelector(".fup").addEventListener("click", () => step(FQ_STEP));
       inp.addEventListener("input", check);
-      const apply = () => { const v = val(); if(v == null) return; c.freq = v.toFixed(3);
+      const apply = () => { const v = val(); if(v == null) return;
+        if(liveOn){ cartSend({t:"rxFreq", ch:i, mhz:Math.round(v * 10) / 10}); closeFreq(); toast(`${c.label}: ${v.toFixed(1)} MHz sent to the Nova`); return; }   /* Dec 3: the next report shows what it took */
+        c.freq = v.toFixed(3);
         const t = tiles.get(i), b = t && t.querySelector(".fq"); if(b){ b.textContent = c.freq; b.setAttribute("aria-label", `Frequency ${c.freq} MHz, change`); }
         if(detail && sel === i) renderDetail(); closeFreq(); toast(`${c.label} set to ${c.freq} MHz`); };
       ok.addEventListener("click", apply); fpop.querySelector(".fcl").addEventListener("click", closeFreq);
@@ -5935,15 +5965,48 @@ const WX = (() => {
       acc += dt; if(acc < 0.11) return; acc = 0; tick++;
       const r = sim.state === "RECORDING";
       if(r !== lastRec){ lastRec = r; tiles.forEach((el, i) => { const c = CH[i], p = el.querySelector(".rc"); p.className = "rc " + recCls(c); p.textContent = recTxt(c); }); summary(); if(detail) renderDetail(); }
-      if(!reduce) CH.forEach((c, i) => { if(!c.off) c.lvNow = Math.max(-40, Math.min(-2, c.lv + Math.sin(tick * .7 + i * 1.3) * 4 + Math.sin(tick * 1.9 + i) * 2.5)); });
+      if(!reduce && !liveOn) CH.forEach((c, i) => { if(!c.off) c.lvNow = Math.max(-40, Math.min(-2, c.lv + Math.sin(tick * .7 + i * 1.3) * 4 + Math.sin(tick * 1.9 + i) * 2.5)); });
       tiles.forEach((el, i) => { const c = CH[i], m = el.querySelector(".mc"), l = el.querySelector(".lv"); if(m && m.offsetParent) drawMeter(m, c); if(l){ l.textContent = c.off ? "—" : Math.round(c.lvNow); l.style.color = lvColor(c); } });
       if(detail){ const c = CH[sel], m = det.querySelector(".dmc"), l = det.querySelector(".dlv"); if(m) drawMeter(m, c); if(l){ l.textContent = c.off ? "—" : Math.round(c.lvNow); l.style.color = lvColor(c); } }
     });
-    requestAnimationFrame(() => { cyan = getComputedStyle(root).getPropertyValue("--wx-trk").trim() || cyan; setCount(); renderDetail(); });
+    requestAnimationFrame(() => { cyan = getComputedStyle(root).getPropertyValue("--wx-trk").trim() || cyan; setCount(); renderDetail(); if(liveOn) refresh(); });
     return root;
   }
-  return {render, ch:i => CH[i], recOn};
+  /* Dec 3: a receiver report from the cart computer ({t:"rx"}, about 4 a second while this device shows the Wireless
+     page): RX 1-8 from the Nova's receivers. Raw RF is 30-80 (shown as (raw - 30) x 2 %, as Zaxcom's pages do), battery
+     already in %, level in dBFS, rec 3 = the transmitter is recording. hist: 60 slots of 30 s (lowest RF, 30 = none). */
+  function feed(m){
+    const was = liveOn; liveOn = !!m.live; if(!EXAMPLE) dev = liveOn ? "nova" : "none";
+    if(EXAMPLE && !liveOn) return;
+    if(Array.isArray(m.hist)) m.hist.forEach((h, i) => { const c = CH[i]; if(!c || !h) return;
+      const v = (h.v || []).slice(-N60), pad = N60 - v.length; c.v = Array(pad).fill(30).concat(v);
+      c.drops = (h.drops || []).map(k => k - ((h.v || []).length - v.length) + pad).filter(k => k >= 0 && k < N60); });
+    (m.ch || []).forEach(x => { const c = CH[x.ch]; if(!c) return;
+      const on = !!x.locked;
+      c.none = !x.ever; c.off = !on; c.lost = !!x.ever && !on;
+      c.name = on ? (x.name || "\u2014") : ""; c.bat = on ? x.bat : 0; c.rf = on ? Math.max(0, Math.min(100, Math.round((x.rf - 30) * 2))) : 0;
+      c.lv = c.lvNow = on ? x.lv : -99; c.transport = on ? x.rec : 0; c.follow = c.transport === 3;
+      c.freq = x.freq > 0 ? (+x.freq).toFixed(3) : "\u2014"; c.tx = on && x.tx ? String(x.tx).padStart(2, "0") : "\u2014";
+      const z = on ? znetIdOf(14 + x.ch) : null; c.zid = z ? "Z" + z : "";
+      c.lowb = on && c.bat <= 25;
+      if(!(x.ch & 1) && x.present) RXM[x.ch >> 1].dual = !x.single; });
+    CH.forEach(c => {
+      const seen = c.v.filter((v, k) => v > 30 && !c.drops.includes(k));
+      c.low = seen.length ? Math.round((Math.min(...seen) - 30) * 2) : c.rf;
+      let k = N60; while(k > 0 && c.v[k - 1] <= 30) k--; c.lostAt = k;
+      const mins = Math.round((N60 - k) / 2); c.lostTxt = !c.lost ? "" : mins < 1 ? "lost just now" : `lost ${mins} min ago`;
+      c.why = c.off ? (c.lost ? "Transmitter lost" : "No transmitter heard on this channel")
+        : [c.lowb ? "Battery " + c.bat + "%" : "", c.drops.length ? c.drops.length + (c.drops.length > 1 ? " dropouts" : " dropout") + " in the last 30 min" : "", c.rf < 45 ? "Weak signal" : ""].filter(Boolean).join(" \u00b7 ");
+    });
+    if(onLive) onLive();
+    /* the meters' battery / RF / REC extras appear or go with the receivers */
+    if(was !== liveOn && typeof current === "string" && current === "home") try{ go(current); }catch(e){}
+  }
+  return {render, ch:i => CH[i], recOn, feed, isLive:() => liveOn};
 })();
+/* Dec 3: messages for the cart computer (the installed app sends them; the prototype has no cart) */
+function cartSend(m){}
+bind("ui.exp.wireless", [], v => cartSend({t:"rxWant", on:!!v}), true);
 RENDER.wireless = () => WX.render();
 const hashTab = (location.hash || "").slice(1); if(VIEWS.some(v => v[0] === hashTab)) startTab = hashTab;
 const wxOn = () => !!get("ui.exp.wireless");

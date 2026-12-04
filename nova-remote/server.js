@@ -558,7 +558,7 @@ const nova = {
   /* Listen only (Nov 1, for tapping a Nova plugged straight into the computer): nothing at all is written to the
      port, not even the hello, so the capture shows only what the Nova sends by itself. */
   listenOnly: false,
-  write(cmd, data, text) {
+  write(cmd, data, text, dst) {
     if (!serialHandle) return false;
     if (this.listenOnly) { if (text) logAll("ev", `Listen only: not sent (${text})`); return false; }
     if (this.gated(cmd, data)) {
@@ -566,7 +566,7 @@ const nova = {
       return false;
     }
     if (cmd !== NOVA.CMD.HELLO && this.connected && !this.loaded) this.sentEarly = (this.sentEarly || 0) + 1;
-    const f = NOVA.frame(cmd, data);
+    const f = dst != null ? NOVA.frameTo(cmd, data, 0, dst) : NOVA.frame(cmd, data);   /* dst: a receiver behind the Nova */
     try { serialHandle.write(f); } catch (e) { logAll("er", `Nova link: couldn't write to the port (${e.message})`); return false; }
     capWrite(`${new Date().toISOString()}  TX ${[...f].map(hex2).join(" ")}\n`);
     if (text) logAll("tx", `${text}   [${[...f].map(hex2).join(" ")}]`);
@@ -633,11 +633,12 @@ const nova = {
       /* Nov 18: back from a dropout, the Nova's settings are read again before anything is sent (the Nova sends them
          all to a computer it had dropped; if it didn't drop us, the full-set check asks it to). */
       this.setIds = new Set(); this.setsCheckAt = null; this.autoReloaded = false; this.unload();
+      novaRx.drop();
     }
     broadcast({ t: "nova", nova: this.status() });
     sendLive(true);
   },
-  status() { return { power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
+  status() { return { fw: this.fw || null, power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
     loading: (this.connected || this.loadPct != null) && this.active && !this.loaded && !this.listenOnly, loadPct: this.loadPct, model: this.model || savedModel, aria: this.aria, hello: this.helloText, conf: savedConf, solo: [...this.solo], pfl: this.pflMap(), held: { ...this.held }, buttons: { slate: true, com: savedButtons.com != null }, learning: this.learning ? this.learning.what : null }; },
   alive() { this.lastRx = performance.now(); this.noiseBytes = 0; if (!this.connected && this.active) this.setConnected(true); },
   /* LOADING (Nov 18, Ferris on a job, Pi on the direct cable: "Remote should always read current Nova settings first
@@ -710,6 +711,7 @@ const nova = {
   },
   onMessage(m) {
     const d = m.data;
+    if (NOVA.isRxCmd(m.cmd)) { novaRx.frame(m); return; }   /* Dec 3: the Nova's own receivers (firmware 5.26+) */
     switch (m.cmd) {
       /* CMD 10: wireless receiver levels. Slots 1–8 = RX 1–8 (confirmed for RX 2 and RX 4, Oct 25 2026),
          which are inputs 15–22 in the Nova's order. The other slots haven't carried anything yet. */
@@ -744,6 +746,13 @@ const nova = {
         const nm = t.match(/NOVA\w*\s+v[\d.]+(?:\s+sn\d+)?/), ar = t.match(/ARIA\s+[\d.]+/);
         let changed = false;
         if (nm && nm[0] !== this.model) { this.model = nm[0]; changed = true; if (savedModel !== nm[0]) { savedModel = nm[0]; saveLink(); } }
+        /* Dec 3 (Zaxcom's NovaRemote 0.92.11 / 0.94.0 notes): the firmware decides how AES and RX input changes are
+           numbered (5.24+ converts them itself) and whether the Nova forwards its receivers (5.26+). */
+        const fv = nm && /v(\d+)\.(\d+)/.exec(nm[0]), fw = fv ? +fv[1] * 100 + +fv[2] : 0;
+        if (fw && fw !== this.fw) {
+          this.fw = fw; changed = true;
+          logAll("ev", `Nova firmware ${fv[1]}.${fv[2]}: AES and RX input changes ${fw >= 524 ? "use the Nova's own input numbers" : "go in the 5.18–5.23 numbering"}; ${fw >= 526 ? "its own receivers (RX 1–8) can show on the Wireless page" : "its own receivers need firmware 5.26 or later"}.`);
+        }
         if (ar && ar[0] !== this.aria) { this.aria = ar[0]; changed = true; }
         if (changed) broadcast({ t: "nova", nova: this.status() });
         break;
@@ -1061,7 +1070,8 @@ const nova = {
     if (OUT_ADDS.has(k) && idx[1] < 6) this.select(33, "out", idx[1]);
     if (k.startsWith("input.") && idx.length && idx[0] < 22) this.touch = { ch: idx[0], until: Date.now() + 4000 };
     let wIdx = idx, wDims = dims;
-    if (k.startsWith("input.") && sc.d && sc.d[0] === 22 && idx[0] >= 6 && idx[0] < 22) {
+    /* Dec 3: firmware 5.24 and later convert the input number themselves (Zaxcom's 0.92.11 notes), so there it goes as is */
+    if (k.startsWith("input.") && sc.d && sc.d[0] === 22 && idx[0] >= 6 && idx[0] < 22 && !(this.fw >= 524)) {
       const n = confFor(idx[0]) ?? idx[0] + 10;   /* the trim finder's result, if run, wins */
       wIdx = [n, ...idx.slice(1)]; wDims = [32, ...dims.slice(1)];
     }
@@ -1358,6 +1368,90 @@ const nova = {
     this.write(NOVA.CMD.SETTING, NOVA.encodeSetting({ id, type: 1, value: n }), `→ Nova  SET ${String(id).padStart(3)} ${sc.n} = ${sc.m ? sc.m[n] : n + 1}`);
   }
 };
+/* ---- the Nova's own receivers (Dec 3, Ferris: "add the Nova receivers to that same wireless tab") ----
+   From firmware 5.26 the Nova forwards its MRX modules' frames while the computer asks once a second with cMODEBYTES
+   (it stops 3 s after the last request). Zaxcom's docs/RX12-RX8-protocol.md: up to four receivers, 0-3; receiver N
+   feeds RX inputs 2N+1 (side A) and 2N+2 (side B). Asked only while a device has the Wireless page switched on
+   (Setup > Experimental), and only to a Nova on 5.26+. Frequencies go back with cCHANNEL, the receiver in DST.
+   Each channel keeps 30 minutes of signal (60 slots of 30 s: the lowest RF heard, and whether the lock dropped). */
+const RX_SLOT_MS = 30000, RX_SLOTS = 60, RX_GONE_MS = 6000;
+const rxSide = () => ({ rf: 0, freq: 0, battery: 0, locked: false, transport: 0, level: -99, txId: 0, txName: "" });
+const novaRx = {
+  mods: Array.from({ length: 4 }, () => ({ present: false, at: 0, single: false, sides: [rxSide(), rxSide()] })),
+  hist: Array.from({ length: 8 }, () => ({ v: [], drops: [], ever: false, min: null, drop: false, was: false })),
+  asked: false, lastSent: 0, lastHist: 0,
+  wanted() { for (const c of clients) if (c.ready && c.rxWant) return true; return false; },
+  live() { return nova.connected && nova.fw >= 526 && this.mods.some(m => m.present); },
+  frame(m) {
+    nova.alive();
+    if (!(m.src >= 0 && m.src < 4)) return;
+    const mod = this.mods[m.src];
+    if (m.cmd === NOVA.RX.QUICKLEVELS) {
+      const q = NOVA.decodeQuickLevels(m.data); if (!q) return;
+      const first = !mod.present; mod.present = true; mod.at = Date.now(); mod.single = q.single;
+      q.sides.forEach((x, s) => { const sd = mod.sides[s], ch = m.src * 2 + s, h = this.hist[ch];
+        Object.assign(sd, x); if (!x.locked) { sd.txId = 0; sd.txName = ""; }
+        if (x.locked) { h.ever = true; h.min = h.min == null ? x.rf : Math.min(h.min, x.rf); } else if (h.was) h.drop = true;
+        h.was = x.locked; });
+      if (first) logAll("rx", `Nova receiver ${m.src + 1} (RX ${2 * m.src + 1}${q.single ? "" : "–" + (2 * m.src + 2)}): reporting`);
+      this.sendSoon();
+    } else if (m.cmd === NOVA.RX.SUBCH) {
+      NOVA.decodeSubch(m.data).forEach((x, s) => { const sd = mod.sides[s]; if (sd.locked) { sd.txId = x.txId; sd.txName = x.txName; } });
+      this.sendSoon();
+    }
+  },
+  /* every second: keep the Nova reporting, forget a module that went quiet, close a 30 s history slot */
+  tick() {
+    const now = Date.now();
+    this.mods.forEach((m, i) => { if (m.present && now - m.at > RX_GONE_MS) { m.present = false; logAll("ev", `Nova receiver ${i + 1}: no reports for 6 s`); this.sendSoon(); } });
+    if (now - this.lastHist >= RX_SLOT_MS) {
+      this.lastHist = now;
+      this.hist.forEach((h, ch) => { const on = this.mods[ch >> 1].present;
+        h.v.push(on && h.min != null ? h.min : 30); if (h.drop) h.drops.push(h.v.length - 1);
+        if (h.v.length > RX_SLOTS) { h.v.shift(); h.drops = h.drops.map(k => k - 1).filter(k => k >= 0); }
+        h.min = null; h.drop = false; });
+      this.sendSoon(true);
+    }
+    const ask = this.wanted() && nova.connected && nova.loaded && !nova.listenOnly && nova.fw >= 526;
+    if (ask) {
+      if (!this.asked) logAll("ev", "Nova receivers: asking the Nova for its receivers' levels (every 200 ms) and transmitter names (every second)");
+      this.asked = true;
+      nova.write(NOVA.RX.MODEBYTES, NOVA.modeBytes(200, 1000), null, 0);
+    } else this.asked = false;
+  },
+  drop() { this.mods.forEach(m => { m.present = false; }); this.asked = false; this.sendSoon(true); },
+  channels() {
+    return Array.from({ length: 8 }, (_, ch) => { const m = this.mods[ch >> 1], sd = m.sides[ch & 1], h = this.hist[ch];
+      const present = m.present && !((ch & 1) && m.single);
+      return { ch, present, single: m.single, locked: present && sd.locked, rf: sd.rf, bat: Math.round(sd.battery / 15 * 100), freq: sd.freq / 10,
+        rec: sd.transport, lv: sd.level, tx: sd.txId, name: sd.txName, ever: h.ever }; });
+  },
+  msg(withHist) {
+    const m = { t: "rx", dev: "nova", fw: nova.fw || null, live: this.live(), ch: this.channels() };
+    if (withHist) m.hist = this.hist.map(h => ({ v: h.v.slice(), drops: h.drops.slice() }));
+    return m;
+  },
+  sendSoon(withHist) {
+    if (withHist) this._hist = true;
+    if (this._t) return;
+    const wait = Math.max(0, 250 - (Date.now() - this.lastSent));
+    this._t = setTimeout(() => { this._t = null; this.lastSent = Date.now(); const msg = this.msg(this._hist); this._hist = false;
+      for (const c of clients) if (c.ready && c.rxWant) send(c, msg); }, wait);
+  },
+  /* a frequency from the Wireless page: RX n (0-7), MHz */
+  setFreq(ch, mhz, who) {
+    const m = this.mods[ch >> 1], side = ch & 1, f = Math.round(mhz * 10);
+    if (!(nova.fw >= 526)) return "The Nova needs firmware 5.26 or later for this.";
+    if (!nova.connected || !nova.loaded) return "No Nova connected, or its settings are still being read.";
+    if (nova.listenOnly) return "Listen only is on, so nothing is sent.";
+    if (!m || !m.present) return `Receiver ${(ch >> 1) + 1} isn't reporting.`;
+    if (side && m.single) return `Receiver ${(ch >> 1) + 1} is in single mode: set ${(ch >> 1) + 1}A.`;
+    if (!(f >= 4700 && f <= 8499)) return "The Nova takes 470.0 to 849.9 MHz.";
+    const ok = nova.write(NOVA.RX.CHANNEL, NOVA.channelPayload(side, f), `\u2192 Nova  RX ${ch + 1} (receiver ${(ch >> 1) + 1} ${side ? "B" : "A"}) frequency ${(f / 10).toFixed(1)} MHz  (from ${who}${nova.state === "RECORDING" ? ", while recording" : ""})`, ch >> 1);
+    return ok ? true : "Couldn't write to the port.";
+  }
+};
+setInterval(() => { try { novaRx.tick(); } catch (e) { console.error("Nova receivers:", e); } }, 1000);
 nova.parser = new NOVA.Parser(m => nova.onMessage(m));
 
 /* ---------------------------------------------------------------- auto-connect
@@ -1516,6 +1610,16 @@ function onMessage(c, m) {
         if (nova.connected) { nova.namesCleared = false; nova.reload(); }
       }
       break;
+    case "rxWant":   /* Dec 3: this device shows the Wireless page (Setup > Experimental), so keep the receivers coming */
+      c.rxWant = !!m.on; if (c.rxWant) send(c, novaRx.msg(true));
+      break;
+    case "rxFreq": {
+      const ch = +m.ch, mhz = +m.mhz;
+      if (!(ch >= 0 && ch < 8) || !isFinite(mhz)) break;
+      const r = novaRx.setFreq(ch, mhz, c.name);
+      if (r !== true) { send(c, { t: "rxRefused", ch, why: r }); logAll("ev", `RX ${ch + 1} frequency not sent: ${r}`, c); }
+      break;
+    }
     case "set":
       if (!V || typeof m.k !== "string" || !Array.isArray(m.idx)) return;
       if (m.k === "ui.faderpos") {
@@ -1705,7 +1809,7 @@ function apiStatus() {
       tone: !!get("outputmix.tone", [0, o]), slate: !!get("outputmix.slate", [0, o]), com1: !!get("outputmix.com1", [0, o]), com2: !!get("outputmix.com2", [0, o]),
       routes: (get("outputmix.matrix", [0, o]) || []).map((v, sx) => v ? { sx, v } : null).filter(Boolean) })),
     faders: nova.pflMap().reduce((out, f, ch) => { if (f) out[f - 1] = { fader: f, input: inName(ch), track: soleTrackName(ch), pfl: nova.solo.has(ch) }; return out; }, Array(8).fill(null)),
-    receivers: Array.from({ length: 8 }, (_, i) => ({ rx: i + 1, freq: ((get("ui.rxfreq") || [])[i]) || null, znetTrim: ((get("ui.znettrim") || [])[i]) ?? null, znetFrom: ((get("ui.znetsrc") || [])[i]) ?? null, tx: ((get("ui.txstate") || [])[i]) || null })) };
+    receivers: Array.from({ length: 8 }, (_, i) => ({ rx: i + 1, ...(novaRx.live() && novaRx.channels()[i].present ? (c => ({ locked: c.locked, rf: c.locked ? Math.max(0, Math.min(100, (c.rf - 30) * 2)) : 0, battery: c.locked ? c.bat : null, txName: c.name || null, txRec: c.locked ? ["", "stop", "play", "record"][c.rec] || null : null }))(novaRx.channels()[i]) : {}), freq: ((get("ui.rxfreq") || [])[i]) || null, znetTrim: ((get("ui.znettrim") || [])[i]) ?? null, znetFrom: ((get("ui.znetsrc") || [])[i]) ?? null, tx: ((get("ui.txstate") || [])[i]) || null })) };
 }
 /* Drives and mirror (Nov 7, for the Stream Deck status keys), from the Nova's status text (setting 145), the same
    reading as the header: " [Pri: 69GB free :: Mirroring (27%)  :: File 2 of 78]", " [CF1: 61GB free (NAME) :: …]",

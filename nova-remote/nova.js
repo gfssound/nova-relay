@@ -25,6 +25,47 @@ function frame(cmd, data) {
 
 /* Splits the incoming byte stream into checked messages. Bad checksums are skipped one byte at a time,
    so the parser resynchronises on the next AA. */
+/* ---- receiver frames (Dec 3, from Zaxcom's docs/RX12-RX8-protocol.md and wxui/src/receivers.cpp, MIT) ----
+   Commands below 0x10 and 0x66 are a receiver's. From firmware 5.26 the Nova forwards its own MRX modules' frames
+   (source = receiver 0-3; receiver N feeds RX inputs 2N+1 and 2N+2) while the computer keeps asking with cMODEBYTES. */
+const RX = { QUICKLEVELS: 0x00, SUBCH: 0x03, CHANNEL: 0x04, MODEBYTES: 0x06, SOFTVER: 0x0E, RXFORMAT: 0x66 };
+const isRxCmd = c => c <= 0x0E || c === 0x66;
+/* AA SUM LEN SRC DST CMD for a short frame to a given destination (the Nova reads the receiver from DST) */
+function frameTo(cmd, data, src, dst) {
+  const d = Buffer.from(data);
+  const body = Buffer.concat([Buffer.from([d.length & 0xff, src & 0xff, dst & 0xff, cmd]), d]);
+  let sum = 0; for (const b of body) sum = (sum + b) & 0xff;
+  return Buffer.concat([Buffer.from([SYNC, sum]), body]);
+}
+/* QUICKLEVELS_BITS, 18 bytes: RF A, RF B, audio A left, flags A, audio A right, flags B, battery (A low nibble,
+   B high), audio B left, audio B right, three error counts, frequency A and B (LE, 100 kHz units), transport
+   (2 bits a side: 0 none, 1 stop, 2 play, 3 record), quality. Audio bytes: signed dB, 0 = -20 dBFS. Null = garbage. */
+function decodeQuickLevels(b) {
+  if (!b || b.length < 17) return null;
+  const fmt = [b[3] & 0x0F, b[5] & 0x0F], freq = [b[12] | (b[13] << 8), b[14] | (b[15] << 8)], single = !!(b[5] & 0x10);
+  if (fmt[0] > 10 || fmt[1] > 10 || freq[0] < 4500 || freq[0] > 12000 || (!single && (freq[1] < 4500 || freq[1] > 12000))) return null;
+  const lock = [!!(b[3] & 0x40), !!(b[3] & 0x80)], db = x => ((x << 24) >> 24) - 20;
+  const audio = [[db(b[2]), db(b[4])], [db(b[7]), db(b[8])]];
+  return { single, sides: [0, 1].map(s => ({ rf: b[s], freq: freq[s], battery: s ? b[6] >> 4 : b[6] & 0x0F,
+    locked: single ? lock[0] || lock[1] : lock[s], transport: (b[16] >> (2 * s)) & 3, level: Math.max(...audio[s]) })) };
+}
+/* SUBCH_INFO_BITS, 52 bytes a side: byte 23 the transmitter's unit number, 24-38 its name ('_' padding). Zeros while unlocked. */
+function decodeSubch(b) {
+  const out = [];
+  for (let s = 0; s < 2 && (s + 1) * 52 <= b.length; s++) {
+    const p = b.subarray(s * 52, s * 52 + 52); let name = "";
+    for (let k = 24; k < 39 && p[k]; k++) name += p[k] >= 32 && p[k] < 127 ? String.fromCharCode(p[k]) : "?";
+    out.push({ txId: p[23], txName: name.replace(/_/g, " ").trim() });
+  }
+  return out;
+}
+/* cCHANNEL: frequencies A and B as LE int32 in 100 kHz units, -1 = leave that side alone */
+function channelPayload(side, freq) {
+  const d = Buffer.alloc(8); d.writeInt32LE(side ? -1 : freq, 0); d.writeInt32LE(side ? freq : -1, 4); return d;
+}
+/* cMODEBYTES: [1, quick-levels interval, cSUBCH interval, 0] in 4 ms ticks (the Nova keeps them at 200 ms / 1 s or slower) */
+const modeBytes = (quickMs, subMs) => Buffer.from([1, Math.min(255, Math.max(4, Math.round(quickMs / 4))), Math.min(255, Math.max(4, Math.round(subMs / 4))), 0]);
+
 class Parser {
   constructor(onMessage) { this.buf = Buffer.alloc(0); this.onMessage = onMessage; this.bad = 0; }
   push(chunk) {
@@ -33,12 +74,16 @@ class Parser {
     while (i < b.length) {
       if (b[i] !== SYNC) { i++; this.bad++; continue; }
       if (b.length - i < 6) break;
-      const len = b[i + 2] | (b[i + 3] << 8);
+      /* Dec 3 (Zaxcom's NovaRemote 0.94.0): the header is AA SUM LEN SRC DST CMD. Nova traffic has SRC 0, so reading
+         LEN as 16 bits has always worked; receiver frames the Nova forwards (firmware 5.26+) carry the receiver number
+         in SRC, so for those commands LEN is one byte. */
+      const rxCmd = isRxCmd(b[i + 5]);
+      const len = rxCmd ? b[i + 2] : b[i + 2] | (b[i + 3] << 8);
       if (len > 4096) { i++; this.bad++; continue; }
       if (b.length - i < 6 + len) break;
       let sum = 0; for (let j = i + 2; j < i + 6 + len; j++) sum = (sum + b[j]) & 0xff;
       if (sum !== b[i + 1]) { i++; this.bad++; continue; }
-      const msg = { cmd: b[i + 5], data: Buffer.from(b.subarray(i + 6, i + 6 + len)) };
+      const msg = { cmd: b[i + 5], data: Buffer.from(b.subarray(i + 6, i + 6 + len)), src: b[i + 3] };
       i += 6 + len;
       try { this.onMessage(msg); } catch (e) { console.error("Nova message handler:", e); }
     }
@@ -110,4 +155,4 @@ function decodeTimecode(d) {                               // 00 hh mm ss ff xx 
 }
 const hms = t => { const m = String(t || "").match(/(\d+):(\d+):(\d+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null; };
 
-module.exports = { SYNC, CMD, frame, Parser, decodeSetting, encodeSetting, meterDb, decodeTimecode, hms };
+module.exports = { SYNC, CMD, frame, Parser, decodeSetting, encodeSetting, meterDb, decodeTimecode, hms, RX, isRxCmd, frameTo, decodeQuickLevels, decodeSubch, channelPayload, modeBytes };

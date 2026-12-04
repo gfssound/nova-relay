@@ -125,6 +125,7 @@ function onCart(m){
     case "state":
       if(m.V) applyCartState(m.V); else net.send({t:"init", V:sharedSnapshot()});
       cart.synced = true;
+      cartSend({t:"rxWant", on:!!get("ui.exp.wireless")});   /* Dec 3: Nova receivers for the Wireless page */
       if(m.live) sim.live(m.live);
       cart.urls = m.urls || []; cart.local = !!m.local; cart.desktop = !!m.desktop; cart.network = !!m.network; cart.here = !!m.here; cart.serial = m.serial || null; cart.devices = m.devices || 1; cart.nova = m.nova || null; if(cart.nova && cart.nova.model) novaModel = cart.nova.model;
       cart.deck = m.deck || null; if(document.getElementById("deck-box")) net.send({t:"deckWatch", on:true}); cart.version = m.version || ""; if(m.update) updOnMessage({update:m.update});
@@ -141,6 +142,8 @@ function onCart(m){
     case "nova": { cart.nova = m.nova; setCartStatus(true); cartChanged(); set("ui.soloins", [], (m.nova && m.nova.solo) || [], "remote"); set("ui.pflmap", [], (m.nova && m.nova.pfl) || [], "remote");
       const md = (m.nova && m.nova.model) || ""; if(md && md !== novaModel){ novaModel = md; go(current); } break; }
     case "live": sim.live(m); break;
+    case "rx": WX.feed(m); break;
+    case "rxRefused": toast(m.why || "The Nova didn't take that frequency.", null, "warn"); break;
     case "log": log(m.dir, m.text); break;
     case "trimScan": cart.scan = m; cartChanged(); break;
       case "novaScreen": novaScreen(m); break;
@@ -524,6 +527,8 @@ rep('function outDb(o, depth = 0){\n', 'function outDb(o, depth = 0){\n  if(sim.
 # ---- 7. boot: connect to the cart
 rep('log("ev", `Connected to simulated recorder · ${SCHEMA.length} settings · protocol 01.01`);',
     'setCartStatus(false); $("linkText").textContent = "Connecting\\u2026";\nnet.connect();')
+# ---- Dec 3: messages for the cart computer (Nova receivers on the Wireless page)
+rep('function cartSend(m){}', 'function cartSend(m){ net.send(m); }')
 open(dst, 'w').write(s)
 print("ok", len(s))
 
