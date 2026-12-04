@@ -1,12 +1,11 @@
 {
- "version": "0.6.13",
- "file": "Nova-Relay-0.6.13-update.zip",
- "sha256": "fd921e17bb48c6da3d2b77d746c976e6e0ad423745c1caab22ec2c066e264fc7",
- "size": 2662979,
+ "version": "0.6.14",
+ "file": "Nova-Relay-0.6.14-update.zip",
+ "sha256": "1c010b9821fd9a904c5b4595702b0de284e8fe47f3c5b9ecc994afc9de83107c",
+ "size": 2662975,
  "date": "2026-12-04",
  "notes": [
-  "Wireless page (Setup › Experimental): with a Nova on firmware 5.26 or later, the Nova's own receivers (RX 1–8) show there: transmitter name, battery, RF, record state, audio level, frequency and a 30-minute signal history; tap a frequency to change it. Battery, RF and REC on the meters fill in for RX 1–8 too",
-  "Inputs: AES and RX input changes use the Nova's own input numbers on firmware 5.24 and later (as before on 5.23 and older)",
-  "Manual: pictures of the screen with numbered labels, a contents page that jumps to each section, and both ways to connect (Aria/Oasis, or the direct cable with the NovaTouch license) up front"
+  "After an update, open pages (the Mac app window, phones, iPads) load the new version by themselves and come back on the page they were showing; before, they kept the old page until reloaded",
+  "Wireless page: the Nova's own receivers' frequencies are read only for now (change them on the Nova itself), because a frequency change from a computer is reported to freeze some Novas on firmware 5.26"
  ]
 }

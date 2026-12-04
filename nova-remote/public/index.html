@@ -1311,6 +1311,7 @@ body[data-view="wireless"] main{overflow:hidden}
 .wx-wait .wn{margin:-4px 0 0;color:var(--muted);font:500 clamp(14px,1.3vw,18px)/1.4 var(--f-body,inherit)}
 .wx-wait .wn b{color:var(--fg);font-weight:700}
 .wx.ro .wx-seg,.wx.ro .rmode{display:none!important}
+.wx.ro .fq{cursor:default}
 .wx-wait h2{margin:0;font:800 clamp(24px,3.2vw,44px)/1.1 var(--f-display);letter-spacing:.04em;color:var(--fg)}
 .wx-wait .ws{margin:0;display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:99px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font:700 clamp(13px,1.2vw,17px) var(--f-display);letter-spacing:.12em;text-transform:uppercase}
 .wx-wait .ws i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:wxp 1.2s ease-in-out infinite}
@@ -4948,7 +4949,7 @@ function diagPanel(){
    What's running; Check for updates (GitHub, github.com/gfssound/nova-relay); Install (two taps; never by itself);
    an update file from this device (a cart without internet); Go back to the version before. The prototype pretends:
    the installed app asks the cart computer, which checks, downloads, checks the signature and restarts. */
-const PROTO_VERSION = "0.6.13";
+const PROTO_VERSION = "0.6.14";
 let updDraw = null, updDev = null, updLocal = null;
 const updCmp = (a, b) => { const pa = String(a).split(".").map(n => parseInt(n, 10) || 0), pb = String(b).split(".").map(n => parseInt(n, 10) || 0);
   for(let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i] || 0) - (pb[i] || 0); if(d) return d < 0 ? -1 : 1; } return 0; };
@@ -6220,6 +6221,8 @@ const WX = (() => {
     const fOut = e => { if(fpop && !fpop.contains(e.target) && !e.target.closest(".fq, .dfq")) closeFreq(); };
     function openFreq(i, from){
       closeFreq(); const c = CH[i];
+      /* Dec 4 (Ferris: a frequency change from a computer is reported to freeze a Nova on 5.26): read only for the Nova's receivers */
+      if(dev === "nova"){ toast("Change the Nova's receiver frequencies on the Nova itself for now."); return; }
       fpop = document.createElement("div"); fpop.className = "wx-fp"; fpop.setAttribute("role", "dialog"); fpop.setAttribute("aria-label", `Frequency for ${c.label}`);
       fpop.innerHTML = `<div class="fh"><b>${c.label}</b><span>${esc(c.off ? "No transmitter" : c.name)}</span></div>
         <div class="fr"><button type="button" class="fdn" aria-label="Down 0.1 MHz">−</button><input type="text" inputmode="decimal" aria-label="Frequency in MHz" value="${c.freq}"><button type="button" class="fup" aria-label="Up 0.1 MHz">+</button><span class="u">MHz</span></div>

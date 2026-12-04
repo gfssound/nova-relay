@@ -49,8 +49,11 @@ async function run(fw, port, secs) {
     await pg.evaluate(() => net.send({ t: 'rxFreq', ch: 3, mhz: 900 }));
     await sleep(1200);
     const nx2 = fs.readFileSync(out, 'utf8'), refused = await pg.evaluate(() => __rx.filter(m => m.t === 'rxRefused'));
-    check(/cCHANNEL to receiver 1: A 5614 B -1/.test(nx2), 'frequency: RX 3 = receiver 2 side A, 561.4 MHz as 5614, B left alone');
-    check(refused.length === 1 && refused[0].ch === 3, `frequency out of range refused, not sent (${refused.map(r => r.why).join('; ')})`);
+    check(!/cCHANNEL/.test(nx2), 'frequency: nothing sent to the Nova (read only for now: reported freeze on 5.26)');
+    check(refused.length === 2 && refused.every(r => /on the Nova itself/.test(r.why)), `both frequency requests refused with the reason (${refused.map(r => r.why).join('; ')})`);
+    const ui = await pg.evaluate(async () => { go('wireless'); await new Promise(r => setTimeout(r, 1200)); const b = document.querySelector('.wx-tile .fq'); if (b) b.click(); await new Promise(r => setTimeout(r, 300));
+      return { pop: !!document.querySelector('.wx-fp'), toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | '), ro: document.querySelector('.wx').classList.contains('ro') }; });
+    check(!ui.pop && /on the Nova itself/.test(ui.toast) && ui.ro, `tapping a frequency on the page says to change it on the Nova (${ui.toast})`);
   } else {
     check(!/receivers asked for/.test(nx), `${fw}: never asks a Nova older than 5.26 for receivers`);
     check(msgs.length > 0 && msgs.every(m => !m.live), `${fw}: the page hears there are no Nova receivers`);

@@ -33,7 +33,7 @@ const SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, "schema.json"), "
 const BY_ID = new Map(SCHEMA.map(s => [s.id, s]));
 const BY_KEY = new Map(SCHEMA.map(s => [s.k, s]));
 
-const VERSION = "0.6.13";
+const VERSION = "0.6.14";
 const args = process.argv.slice(2);
 const argVal = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 const PORT = +(process.env.PORT || argVal("--port", 8080));
@@ -1440,6 +1440,9 @@ const novaRx = {
   },
   /* a frequency from the Wireless page: RX n (0-7), MHz */
   setFreq(ch, mhz, who) {
+    /* Dec 4 (Ferris: told that changing a frequency from a computer freezes a Nova on 5.26): not sent until that is
+       ruled out; the Wireless page shows the frequencies read only. NOVA_RX_FREQ=1 turns sending back on (testing). */
+    if (process.env.NOVA_RX_FREQ !== "1") return "Change the Nova's receiver frequencies on the Nova itself for now (a frequency change from a computer is reported to freeze some Novas on 5.26).";
     const m = this.mods[ch >> 1], side = ch & 1, f = Math.round(mhz * 10);
     if (!(nova.fw >= 526)) return "The Nova needs firmware 5.26 or later for this.";
     if (!nova.connected || !nova.loaded) return "No Nova connected, or its settings are still being read.";
