@@ -31,3 +31,6 @@ test/dg-*/
 test/*.zip
 apihome-*/
 test/pkgs-*/
+shots/
+test/deck/*.png
+test/*_sent.txt
