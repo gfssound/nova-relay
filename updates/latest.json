@@ -1,13 +1,12 @@
 {
- "version": "0.6.12",
- "file": "Nova-Relay-0.6.12-update.zip",
- "sha256": "eafe74113d3e91460d945dec6bfa5e1f30ab8ea995acd266d8cf5c376d99660d",
- "size": 1052345,
- "date": "2026-11-26",
+ "version": "0.6.13",
+ "file": "Nova-Relay-0.6.13-update.zip",
+ "sha256": "fd921e17bb48c6da3d2b77d746c976e6e0ad423745c1caab22ec2c066e264fc7",
+ "size": 2662979,
+ "date": "2026-12-04",
  "notes": [
-  "Setup › Experimental › Presets (off at first): save the cart's setup (track names, arming, track routing, headphone mixes, outputs) under a name and recall it later; Recall shows what each part would change and sends only the differences, never while recording, with Undo",
-  "Setup › Experimental › Warnings (off at first): a pop-up with a red border for low drive time, low recorder battery, a transmitter not On while rolling, an armed track silent after REC, and (off at first) a track going over a level; each can be switched off or set, and Right now lists the ones still active",
-  "Meters: track names sit in a grey box with a stripe of the track's colour, easier to read on every colour; Setup › Meters › Full colour name boxes brings back the filled boxes",
-  "Header: the title stays on one line, so the Meters page no longer scrolls on iPad sizes"
+  "Wireless page (Setup › Experimental): with a Nova on firmware 5.26 or later, the Nova's own receivers (RX 1–8) show there: transmitter name, battery, RF, record state, audio level, frequency and a 30-minute signal history; tap a frequency to change it. Battery, RF and REC on the meters fill in for RX 1–8 too",
+  "Inputs: AES and RX input changes use the Nova's own input numbers on firmware 5.24 and later (as before on 5.23 and older)",
+  "Manual: pictures of the screen with numbered labels, a contents page that jumps to each section, and both ways to connect (Aria/Oasis, or the direct cable with the NovaTouch license) up front"
  ]
 }
