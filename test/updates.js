@@ -18,6 +18,8 @@ function makeApp(dest, version, { sign = true, key, tweak } = {}) {
   for (const f of FILES) fs.cpSync(path.join(ROOT, 'nova-remote', f), path.join(dest, f), { recursive: true });
   const pj = JSON.parse(fs.readFileSync(path.join(dest, 'package.json'), 'utf8')); pj.version = version; fs.writeFileSync(path.join(dest, 'package.json'), JSON.stringify(pj, null, 2));
   const sv = path.join(dest, 'server.js'); fs.writeFileSync(sv, fs.readFileSync(sv, 'utf8').replace(/const VERSION = "[^"]+";/, `const VERSION = "${version}";`));
+  /* the page in a package is built for the same version (Dec 4: a page for another version reloads itself) */
+  const ix = path.join(dest, 'public', 'index.html'); if (fs.existsSync(ix)) fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace(/const PROTO_VERSION = "[^"]+";/, `const PROTO_VERSION = "${version}";`));
   if (tweak) tweak(dest);
   if (sign) { fs.writeFileSync(path.join(W, 'notes.txt'), `Test update ${version}\n`); execFileSync('node', [path.join(ROOT, 'tools/sign_update.js'), dest, path.join(W, 'notes.txt')], { env: { ...process.env, ...(key ? { NOVA_SIGNING_KEY: key } : {}) }, stdio: 'pipe' }); }
   return dest;
@@ -34,15 +36,17 @@ const killAll = () => { try { execFileSync('pkill', ['-f', '--', `server.js --po
   const up9 = zipApp(makeApp(path.join(W, 'u9'), '0.6.9'), path.join(W, 'Nova-Relay-0.6.9-update.zip'));
   killAll(); startServer(base); await sleep(1000);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  /* Dec 4: after an update restarts the cart computer, the page loads the new version's page (once): wait for it */
+  const ev0 = p.evaluate.bind(p); p.evaluate = async (...a) => { await p.waitForFunction(() => typeof cart !== 'undefined' && cart.ready, null, { timeout: 20000 }).catch(() => {}); return ev0(...a); };
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const open = async () => { await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForFunction(() => cart.ready && cart.update); await p.evaluate(() => { setupSec = 'updates'; go('setup'); }); await sleep(300); };
+  const open = async () => { await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForFunction(() => typeof cart !== 'undefined' && cart.ready && cart.update); await p.evaluate(() => { setupSec = 'updates'; go('setup'); }); await sleep(300); };
   const running = () => p.evaluate(() => cart.update && cart.update.running);
   await open();
   check(await running() === '0.6.5', `the app's own version runs (${await running()})`);
 
   console.log('A. install from a file');
   await p.setInputFiles('input[type=file]', up9);
-  await p.waitForFunction(() => cart.update && cart.update.running === '0.6.9', null, { timeout: 30000 }).catch(() => { });
+  await p.waitForFunction(() => typeof cart !== 'undefined' && cart.update && cart.update.running === '0.6.9', null, { timeout: 30000 }).catch(() => { });
   check(await running() === '0.6.9', `restarted into 0.6.9 by itself, page reconnected (${await running()})`);
   check(fs.existsSync(path.join(DATA, 'app/0.6.9/server.js')) && JSON.parse(fs.readFileSync(path.join(DATA, 'app/current.json'))).version === '0.6.9', 'installed in the data folder, not over the app');
   check(await p.evaluate(() => cart.update.fromUpdate && cart.update.back === '0.6.5'), 'Updates says it runs as an update and can go back to 0.6.5');
@@ -74,7 +78,7 @@ const killAll = () => { try { execFileSync('pkill', ['-f', '--', `server.js --po
   const zb = fs.readFileSync(up10);
   fs.writeFileSync(path.join(ghRoot, 'updates/latest.json'), JSON.stringify({ version: '0.6.10', file: 'Nova-Relay-0.6.10-update.zip', sha256: crypto.createHash('sha256').update(zb).digest('hex'), size: zb.length, date: '2026-11-20', notes: ['Test notes line'] }));
   await p.click('text=Check now');
-  await p.waitForFunction(() => cart.update && cart.update.available, null, { timeout: 15000 }).catch(() => { });
+  await p.waitForFunction(() => typeof cart !== 'undefined' && cart.update && cart.update.available, null, { timeout: 15000 }).catch(() => { });
   const txt = await p.evaluate(() => document.querySelector('main').innerText);
   check(/Nova Relay 0\.6\.10 is available/.test(txt) && /Test notes line/.test(txt), 'the check says 0.6.10 is available, with its notes');
   check(await p.evaluate(() => !!document.querySelector('.secbtn .secdot')), 'Updates in the Setup list gets a dot');
@@ -83,18 +87,18 @@ const killAll = () => { try { execFileSync('pkill', ['-f', '--', `server.js --po
   await p.click('text=Install 0.6.10'); await sleep(500);
   check(await running() === '0.6.9' && await p.locator('text=Tap again: install 0.6.10').count() === 1, 'the first tap only asks again');
   await p.click('text=Tap again: install 0.6.10');
-  await p.waitForFunction(() => cart.update && cart.update.running === '0.6.10', null, { timeout: 30000 }).catch(() => { });
+  await p.waitForFunction(() => typeof cart !== 'undefined' && cart.update && cart.update.running === '0.6.10', null, { timeout: 30000 }).catch(() => { });
   check(await running() === '0.6.10', `the second tap installed it and restarted (${await running()})`);
   check(!fs.existsSync(path.join(DATA, 'app/0.6.5')), 'older installed copies are cleared (keeps this one and the one before)');
 
   console.log('D. go back');
   await p.evaluate(() => { setupSec = 'updates'; go('setup'); }); await sleep(300);
   await p.click('text=Go back to 0.6.9'); await p.click('text=Tap again');
-  await p.waitForFunction(() => cart.update && cart.update.running === '0.6.9', null, { timeout: 30000 }).catch(() => { });
+  await p.waitForFunction(() => typeof cart !== 'undefined' && cart.update && cart.update.running === '0.6.9', null, { timeout: 30000 }).catch(() => { });
   check(await running() === '0.6.9', `went back to 0.6.9 (${await running()})`);
   await p.evaluate(() => { setupSec = 'updates'; go('setup'); }); await sleep(300);
   await p.click('text=Go back to 0.6.5'); await p.click('text=Tap again');
-  await p.waitForFunction(() => cart.update && cart.update.running === '0.6.5', null, { timeout: 30000 }).catch(() => { });
+  await p.waitForFunction(() => typeof cart !== 'undefined' && cart.update && cart.update.running === '0.6.5', null, { timeout: 30000 }).catch(() => { });
   check(await running() === '0.6.5' && await p.evaluate(() => !cart.update.fromUpdate), `went back to the app's own 0.6.5 (${await running()})`);
   check(errs.length === 0, `no page errors (${errs.join('; ')})`);
   await b.close(); killAll(); await sleep(500);

@@ -123,13 +123,21 @@ function applyCartState(sv){ hpBase = null;
 function onCart(m){
   switch(m.t){
     case "state":
+      /* Dec 4 (Ferris's Link log after updating to 0.6.13): pages kept running the old version's page after Setup ›
+         Updates restarted the cart computer (only the connection came back), so the 0.6.12 page never asked for the
+         Nova's receivers. A page built for another version than the cart computer runs now loads the new one, once. */
+      if(m.version && m.version !== PROTO_VERSION){ let tried = null; try{ tried = sessionStorage.getItem("nr-reload-for"); }catch(e){}
+        if(tried !== m.version){ try{ sessionStorage.setItem("nr-reload-for", m.version); sessionStorage.setItem("nr-reload-view", JSON.stringify({v:current, s:typeof setupSec !== "undefined" ? setupSec : null})); }catch(e){} location.reload(); return; } }
       if(m.V) applyCartState(m.V); else net.send({t:"init", V:sharedSnapshot()});
       cart.synced = true;
       cartSend({t:"rxWant", on:!!get("ui.exp.wireless")});   /* Dec 3: Nova receivers for the Wireless page */
       if(m.live) sim.live(m.live);
       cart.urls = m.urls || []; cart.local = !!m.local; cart.desktop = !!m.desktop; cart.network = !!m.network; cart.here = !!m.here; cart.serial = m.serial || null; cart.devices = m.devices || 1; cart.nova = m.nova || null; if(cart.nova && cart.nova.model) novaModel = cart.nova.model;
       cart.deck = m.deck || null; if(document.getElementById("deck-box")) net.send({t:"deckWatch", on:true}); cart.version = m.version || ""; if(m.update) updOnMessage({update:m.update});
-      if(!cart.ready){ cart.ready = true; $("connecting").hidden = true; net.send({t:"clock", now:Date.now()}); log("ev", `Connected to the cart computer (Nova Relay ${m.version || ""}). Recorder: ${cart.nova && cart.nova.connected ? cart.nova.model || "Nova" : "simulated"}.`); }
+      if(!cart.ready){ cart.ready = true; $("connecting").hidden = true;
+        /* back on the page and section that was open before the new version loaded */
+        try{ const rv = JSON.parse(sessionStorage.getItem("nr-reload-view") || "null"); sessionStorage.removeItem("nr-reload-view");
+          if(rv && VIEWS.some(x => x[0] === rv.v)){ if(rv.s != null && typeof setupSec !== "undefined") setupSec = rv.s; go(rv.v); } }catch(e){} net.send({t:"clock", now:Date.now()}); log("ev", `Connected to the cart computer (Nova Relay ${m.version || ""}). Recorder: ${cart.nova && cart.nova.connected ? cart.nova.model || "Nova" : "simulated"}.`); }
       setCartStatus(true); cartChanged();
       break;
     case "set": set(m.k, m.idx, m.val, "remote"); break;
