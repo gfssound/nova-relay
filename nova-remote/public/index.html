@@ -4048,10 +4048,10 @@ function homeConsole(){
     /* Nov 15 (Ferris: no scrolling on the Meters page): the strips share the width they have, however many (was at
        least 56 px each, which ran 16 tracks off the side of a phone held sideways or a small iPad). */
     /* Dec 5 (Ferris, photo of 2 meters on the 7-inch cart screen: "Let's find a standard meter size, when you get to 2-3
-       meters it looks a little absurd"): a strip is never wider than it is with 4 across; with 1-3 armed they keep that
-       width and sit beside the dB scale. 4 or more share the width as before. */
+       meters it looks a little absurd"): a strip is never wider than it is with 6 across (Ferris: "Make 6-across"); with 1-5
+       armed they keep that width and sit beside the dB scale. 6 or more share the width as before. */
     const sc = slots.length <= 8 ? 46 : 38;
-    strips.style.gridTemplateColumns = slots.length < 4 ? `${sc}px repeat(${slots.length}, minmax(0, calc((100% - ${sc}px - 24px) / 4)))` : `${sc}px repeat(${slots.length}, minmax(0, 1fr))`;
+    strips.style.gridTemplateColumns = slots.length < 6 ? `${sc}px repeat(${slots.length}, minmax(0, calc((100% - ${sc}px - 36px) / 6)))` : `${sc}px repeat(${slots.length}, minmax(0, 1fr))`;
     strips.replaceChildren(scaleStrip(hooks), ...slots.map(s => {
       const ch = stripInput(s);
       let zbNum = null, txNum = null;
