@@ -1,11 +1,11 @@
 {
- "version": "0.6.14",
- "file": "Nova-Relay-0.6.14-update.zip",
- "sha256": "1c010b9821fd9a904c5b4595702b0de284e8fe47f3c5b9ecc994afc9de83107c",
- "size": 2662975,
- "date": "2026-12-04",
+ "version": "0.6.15",
+ "file": "Nova-Relay-0.6.15-update.zip",
+ "sha256": "e1d9d1d8ed91f308199e8fc1fb56084c4fa4a9f8e9c321990558f2b3df229343",
+ "size": 2666277,
+ "date": "2026-12-05",
  "notes": [
-  "After an update, open pages (the Mac app window, phones, iPads) load the new version by themselves and come back on the page they were showing; before, they kept the old page until reloaded",
-  "Wireless page: the Nova's own receivers' frequencies are read only for now (change them on the Nova itself), because a frequency change from a computer is reported to freeze some Novas on firmware 5.26"
+  "Wireless page redesigned: one tile per channel in the RX-8 style, with transmitter number, name and REC, battery, RF, frequency, the audio meter with its dB scale, the last 10 minutes of signal (amber when weak, red only for a dropout, with now / low / drops), the reason a channel needs a look, and the channel, ZNet ID, ZNet trim and power. On small screens (a 7-inch, say) the tiles condense to wide tiles two across, with the dB scale under each meter",
+  "Meters page: a meter is never wider than it is with six across, so with one to five tracks armed they keep that width beside the dB scale instead of stretching across the screen"
  ]
 }
