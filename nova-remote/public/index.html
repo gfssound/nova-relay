@@ -1312,6 +1312,88 @@ body[data-view="wireless"] main{overflow:hidden}
 .wx-wait .wn b{color:var(--fg);font-weight:700}
 .wx.ro .wx-seg,.wx.ro .rmode{display:none!important}
 .wx.ro .fq{cursor:default}
+/* Dec 4: Wireless tiles in the GuiBridge RX-8 style (big, the default) and their condensed form (compact, 7-inch) */
+.wx{--wt-bg:#2c2f33;--wt-strip:#232528;--wt-well:#17191c;--wt-edge:#3e4147;--wt-box:#4d5157}
+:root[data-theme="day"] .wx{--wt-bg:#ffffff;--wt-strip:#eef1f3;--wt-well:#e4e8eb;--wt-edge:#b3bbc1;--wt-box:#9aa3aa}
+.wx-grid.big,.wx-grid.compact{display:grid;gap:8px}
+.wt{box-sizing:border-box;min-width:0;min-height:0;display:flex;background:var(--wt-bg);border:1px solid var(--wt-edge);border-radius:8px;overflow:hidden;color:var(--fg);cursor:pointer;container-type:inline-size}
+.wt.big{flex-direction:column}
+.wt.compact{flex-direction:row;align-items:center;gap:10px;padding-right:10px}
+.wt.warn{border:2px solid var(--warn)} .wt.lost{border:2px solid var(--rec)} .wt.none{opacity:.55}
+.wt.sel{box-shadow:0 0 0 2px var(--accent-line)}
+.wt:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+.wt .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 clamp(18px,8.6cqi,36px)/1.05 var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--wx-name)}
+.wt.none .nm,.wt.lost .nm{color:var(--muted)}
+.wt .xs{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--wt-strip)}
+.wt .xs .nm{flex:1;text-align:center}
+.wt .xtx{flex:none;font:600 13px var(--f-body);color:var(--muted);white-space:nowrap}
+.wt .xp{flex:none;text-align:center;padding:4px 8px;border-radius:4px;border:1px solid transparent;font:800 12px var(--f-body);letter-spacing:.04em;white-space:nowrap}
+.wt .xp.rec{background:var(--rec);color:#fff} .wt .xp.stop{border-color:var(--wt-box);color:var(--muted)} .wt .xp.lost{border-color:var(--rec);color:var(--rec)}
+.wt .xp.pw-on{border-color:color-mix(in srgb,var(--ok) 55%,transparent);color:var(--ok)} .wt .xp.pw-stby,.wt .xp.pw-low{background:var(--warn);color:#000} .wt .xp.pw-wake{border-color:var(--accent-line);color:var(--accent)}
+.wt .xm{display:flex;align-items:center;gap:10px;padding:10px 10px 4px}
+.wt .xb{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;color:var(--ok)}
+.wt .xb.w,.wt .hb.w{color:var(--warn)} .wt .xb.r,.wt .hb.r{color:var(--rec)} .wt .xb.d,.wt .hb.d{color:var(--dim)}
+.wt .xb i{width:5px;height:3px;background:currentColor}
+.wt .xb s{box-sizing:content-box;width:18px;height:clamp(26px,10cqi,38px);border:2px solid currentColor;border-radius:3px;padding:1px;display:flex;flex-direction:column;justify-content:flex-end}
+.wt .xb u,.wt .hb u{display:block;background:currentColor;border-radius:1px}
+.wt .xb b{font:800 16px var(--f-body)}
+.wt .xr{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:64px}
+.wt .xr>span{display:flex;align-items:flex-end;gap:2px;height:clamp(22px,9cqi,32px)}
+.wt .xr i{width:7px;background:var(--wt-box)} .wt .xr i.on{background:var(--ok)}
+.wt .xr b{font:600 13px var(--f-body);color:var(--muted);white-space:nowrap}
+.wt .fq{flex:1;min-width:0;align-self:stretch;min-height:48px;box-sizing:border-box;padding:0;background:var(--wt-well);border:1px solid var(--wt-box);border-radius:4px;color:var(--fg);font:600 clamp(18px,8.5cqi,34px) var(--f-mono);cursor:pointer}
+.wx.ro .wt .fq{cursor:default}
+.wt .xa{padding:4px 10px}
+.wt .xmt{display:flex;align-items:center;gap:8px}
+.wt .xmt .mc{flex:1;min-width:0;height:clamp(24px,10cqi,38px);display:block}
+.wt .xmt .lv{flex:none;width:30px;text-align:right;font:600 13px var(--f-mono)}
+.wt .xsc{display:flex;justify-content:space-between;margin:2px 38px 0 0;font:500 10px var(--f-body);color:var(--muted)}
+.wt .xt{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding:2px 10px}
+.wt .xth{display:flex;align-items:center;gap:8px}
+.wt .xth .lbl{font:700 11px var(--f-body);letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.wt .xst{margin-left:auto;font:600 12px var(--f-body);color:var(--muted);white-space:nowrap}
+.wt .xst i{font-style:normal;white-space:nowrap} .wt .xst b{font-family:var(--f-mono);color:var(--fg)} .wt .xst b.w{color:var(--warn)} .wt .xst b.r{color:var(--rec)}
+.wt .tc10{flex:1;min-height:22px;width:100%;display:block;background:var(--wt-well);border-radius:4px}
+.wt .xax{display:flex;justify-content:space-between;font:600 10px var(--f-body);color:var(--muted)}
+.wt .xw{padding:0 10px 4px;min-height:16px;font:700 13px var(--f-body);color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt.lost .xw{color:var(--rec)}
+.wt .xf{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--wt-strip)}
+.wt .xlab{min-width:34px;text-align:center;font:700 24px var(--f-display);color:var(--fg)}
+.wt .xz{font:600 12px var(--f-mono);color:#c2c9d0;background:var(--wt-well);border-radius:4px;padding:2px 6px}
+:root[data-theme="day"] .wt .xz{color:#3b444b}
+.wt .xzt{font:600 12px var(--f-body);color:var(--muted)} .wt .xzt b{color:var(--fg)}
+.wt .wx-seg{font-size:10px} .wt .wx-seg button{padding:3px 7px}
+@container (max-width:330px){ .wt .xf .wx-seg{display:none} }
+.wt.compact .xl{flex:none;width:52px;align-self:stretch;background:var(--wt-strip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.wt.compact .xlab{font-size:22px;min-width:0} .wt.compact .xtx{font-size:10px} .wt.compact .xz{font-size:10px;padding:1px 4px}
+.wt.compact .xn{flex:none;width:152px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.wt.compact .nm{font-size:26px}
+.wt .xbr{display:flex;align-items:center;gap:10px}
+.wt .hb{display:inline-flex;align-items:center;gap:4px;font:700 13px var(--f-mono);color:var(--ok)}
+.wt .hb s{box-sizing:content-box;width:18px;height:9px;border:1.5px solid currentColor;border-radius:2px;padding:1px;display:inline-flex}
+.wt .hb u{height:100%}
+.wt .xr.s{flex-direction:row;width:auto;gap:4px} .wt .xr.s>span{height:12px;gap:1px} .wt .xr.s i{width:3px} .wt .xr.s b{font:700 13px var(--f-mono);color:var(--fg)}
+.wt .xps{display:flex;gap:5px} .wt.compact .xp{font-size:10px;padding:2px 5px}
+.wt.compact .xc{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.wt.compact .fq{flex:none;min-height:32px;font-size:20px}
+.wt.compact .xmt .mc{height:16px} .wt.compact .xmt .lv{width:24px;font-size:11px} .wt.compact .xsc{margin-right:32px}
+.wt.compact .xk{flex:none;width:112px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.wt.compact .xst{margin:0;font-size:10px;white-space:normal;line-height:1.3}
+.wt.compact .tc10{flex:none;height:40px}
+.wt.big{container-type:size}
+.wt .xw{flex:none} .wt .xf{flex:none} .wt .xs,.wt .xm,.wt .xa{flex:none}
+@container (max-height:340px){
+  .wt .xs{padding:5px 10px} .wt .xm{padding:6px 10px 2px;gap:8px} .wt .xb s{height:24px} .wt .xb b{font-size:14px}
+  .wt .xr>span{height:22px} .wt .fq{min-height:38px;font-size:clamp(18px,7.5cqi,28px)} .wt .xmt .mc{height:24px}
+  .wt .xa{padding:2px 10px} .wt .xf{padding:4px 8px} .wt .xlab{font-size:20px} .wt .xw{padding-bottom:2px;min-height:14px;font-size:12px}
+}
+.wt.compact .xst em:last-of-type{display:none} .wt.compact .xst .xd{display:block}
+.wx-grid.tight .wt.compact .nm{font-size:22px} .wx-grid.tight .wt.compact .xn{gap:3px} .wx-grid.tight .wt.compact .fq{min-height:26px;font-size:17px}
+.wx-grid.tight .wt.compact .xc{gap:2px} .wx-grid.tight .wt.compact .tc10{height:30px}
+.wt.hold{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;cursor:default;background:repeating-linear-gradient(135deg,var(--wt-bg) 0 8px,var(--wt-strip) 8px 16px)}
+.wt.hold b{font:800 18px var(--f-display);letter-spacing:.1em} .wt.hold span{font:500 12px var(--f-body);color:var(--muted)}
+@media (max-width:600px){ .wt.compact .xk{display:none} .wt.compact .xn{width:130px} }
+
 .wx-wait h2{margin:0;font:800 clamp(24px,3.2vw,44px)/1.1 var(--f-display);letter-spacing:.04em;color:var(--fg)}
 .wx-wait .ws{margin:0;display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:99px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font:700 clamp(13px,1.2vw,17px) var(--f-display);letter-spacing:.12em;text-transform:uppercase}
 .wx-wait .ws i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:wxp 1.2s ease-in-out infinite}
@@ -6081,17 +6163,15 @@ const WX = (() => {
         <h2>Connect an <b>RX-8</b> or <b>RX-12</b></h2><p class="wn">or connect a <b>Nova</b> with firmware 5.26 or later to see its own receivers</p><p class="ws"><i></i>Waiting for a receiver</p></div>`;
     const q = s => root.querySelector(s), grid = q(".wx-grid"), wrap = q(".wx-wrap"), det = q(".wx-det"), out = q("output"), devSel = q(".wx-sim select"), sw = q("#wxDet");
     if(!EXAMPLE) q(".wx-sim").style.display = "none";   /* the preview picker is the prototype's stand-in for a real receiver */
-    const tiles = new Map(), cards = new Map(), holds = new Map(); let cyan = "#5ccfff";
-    function card(r){
-      let el = cards.get(r);
-      if(!el){ el = document.createElement("div"); el.className = "wx-rx gone"; el.setAttribute("aria-hidden", "true");
-        el.innerHTML = `<div class="rh"><span class="rt">RECEIVER ${r + 1}</span><span class="rch"></span><span class="wx-sp"></span>${segs(r)}<span class="rmode"><button type="button" data-r="${r}" data-k="mode" class="rm"></button><button type="button" data-r="${r}" data-k="dual" class="rm"></button></span></div>`;
-        grid.prepend(el); cards.set(r, el); paintModes(el, r); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("gone"))); } else el.classList.remove("gone", "leaving");
-      clearTimeout(el._t); return el;
-    }
-    function dropCards(keep){ cards.forEach((el, r) => { if(r < keep || el.classList.contains("leaving")) return; el.classList.add("gone", "leaving");
-      el._t = setTimeout(() => { el.remove(); cards.delete(r); }, 260); }); }
-    const tro = new ResizeObserver(es => { if(!root.isConnected){ tro.disconnect(); return; } for(const e of es){ const el = e.target, c = CH[+el.dataset.i]; fitName(el); const t = el.querySelector(".tc"), m = el.querySelector(".mc"); if(t && t.offsetParent) drawTrack(t, c, cyan); if(m && m.offsetParent) drawMeter(m, c); } });
+    /* Dec 4 (Ferris, on the "Wireless readout" canvas: "Let's make that 1 with 10 minute as the default, and the 7-inch as
+       what it condenses to when the page shrinks that much", then "For the 7-inch version give me dB scale under the
+       meters"): tiles in the GuiBridge RX-8 style. Big (the default): up to four across, a name strip with TX and REC,
+       battery / RF / frequency, the audio meter with its dB scale, the last 10 minutes of signal (20 bars of 30 s: amber
+       when weak, red only for a dropout), the reason a channel needs a look, and the channel, ZNet ID, ZNet trim, modes
+       and power at the foot. When the tiles would be shorter than 300 px (a 7-inch screen) they condense to wide tiles,
+       two across (one on a phone): everything on one line, the meter keeps its dB scale. */
+    const tiles = new Map(), holds = new Map(); let cyan = "#5ccfff", mode = "";
+    const tro = new ResizeObserver(es => { if(!root.isConnected){ tro.disconnect(); return; } for(const e of es){ const el = e.target, i = +el.dataset.i; if(!CH[i]) continue; fitName(el); drawTen(el, CH[i]); const m = el.querySelector(".mc"); if(m && m.offsetParent) drawMeter(m, CH[i]); } });
     const ro = new ResizeObserver(() => { if(!root.isConnected){ ro.disconnect(); return; } layout(); });
     const dro = new ResizeObserver(() => { if(!root.isConnected){ dro.disconnect(); return; } const t = det.querySelector(".dtc"); if(t) drawTrack(t, CH[sel], cyan); });
     function fitName(el){
@@ -6102,60 +6182,79 @@ const WX = (() => {
       if(cut()) el.classList.add("g1"); if(cut()) el.classList.add("g2");
       shrink(Math.max(12, f0 * .75)); if(cut()) el.classList.add("g3"); shrink(10);
     }
-    function tileHTML(c){
-      return `${head(c)}
-        <div class="mt"><canvas class="mc"></canvas><span class="lv"></span></div>
-        <div class="trk"><div class="th"><span class="lbl">SIGNAL · 30 MIN</span>${stat(c)}</div><canvas class="tc"></canvas></div>`;
+    const PWT = {on:"PWR ON", stby:"STBY", low:"PWR LOW", wake:"WAKE"};
+    const pwOf = c => { if(c.off || c.i > 7) return ""; const v = (get("ui.txstate") || [])[c.i]; return v === "On" ? "on" : v === "Standby" ? "stby" : v === "Low power" ? "low" : v === "Wake" ? "wake" : ""; };
+    const ztOf = c => c.off || c.i > 7 ? null : ((get("ui.znettrim") || [])[c.i] ?? null);
+    const recPill = c => c.lost ? `<span class="xp lost">NO SIG</span>` : c.none ? "" : recOn(c) ? `<span class="xp rec">● REC</span>` : `<span class="xp stop">STOP</span>`;
+    const pwPill = c => { const p = pwOf(c); return p ? `<span class="xp pw-${p}">${PWT[p]}</span>` : ""; };
+    const bcls = c => c.off ? "d" : c.bat >= 50 ? "" : c.bat >= 25 ? "w" : "r";
+    const nmTxt = c => esc(c.off ? (c.name || (c.lost ? "Transmitter lost" : "No transmitter")) : c.name);
+    const ten = c => { const ks = Array.from({length:20}, (_, j) => N60 - 20 + j), seen = ks.filter(k => c.v[k] > 30 && !c.drops.includes(k));
+      return {low:seen.length ? Math.round((Math.min(...seen.map(k => c.v[k])) - 30) * 2) : null, drops:ks.filter(k => c.drops.includes(k)).length}; };
+    const statsHTML = c => { const t = ten(c);
+      return `<i>now <b>${c.off ? "—" : c.rf + "%"}</b></i> · <i>low <b class="${t.low != null && t.low < 45 ? "w" : ""}">${t.low == null ? "—" : t.low + "%"}</b></i><em> · </em><i class="xd"><b class="${t.drops ? "r" : ""}">${t.drops}</b> drop${t.drops === 1 ? "" : "s"}</i>`; };
+    const rfHTML2 = (c, big) => `<span class="xr${big ? "" : " s"}"><span>${[1,2,3,4,5].map(k => `<i class="${!c.off && c.rf >= k * 18 ? "on" : ""}" style="height:${20 * k}%"></i>`).join("")}</span><b>${c.off ? (c.lost ? "NO RF" : "—") : (big ? "RF " : "") + c.rf + "%"}</b></span>`;
+    const scaleHTML = `<div class="xsc"><span>-40</span><span>-30</span><span>-20</span><span>-10</span><span>0</span></div>`;
+    const fqHTML = c => `<button type="button" class="fq" data-fi="${c.i}" aria-label="Frequency ${c.freq} MHz${dev === "nova" ? "" : ", change"}">${c.freq}</button>`;
+    function bigHTML(c){
+      const zt = ztOf(c), r = c.i >> 1;
+      return `<div class="xs"><span class="xtx">TX ${c.tx}</span><span class="nm">${nmTxt(c)}</span>${recPill(c)}</div>
+        <div class="xm"><span class="xb ${bcls(c)}"><i></i><s><u style="height:${c.off ? 0 : c.bat}%"></u></s><b>${c.off ? "—" : c.bat + "%"}</b></span>${rfHTML2(c, true)}${fqHTML(c)}</div>
+        <div class="xa"><div class="xmt"><canvas class="mc"></canvas><span class="lv"></span></div>${scaleHTML}</div>
+        <div class="xt"><div class="xth"><span class="lbl">SIGNAL · 10 MIN</span><span class="xst">${statsHTML(c)}</span></div><canvas class="tc10"></canvas><div class="xax"><span>−10 min</span><span>−5</span><span>now</span></div></div>
+        <div class="xw">${esc(c.why || "")}</div>
+        <div class="xf"><span class="xlab">${c.label}</span>${c.zid ? `<span class="xz">${c.zid}</span>` : ""}${zt != null ? `<span class="xzt">ZT <b>${zt}</b></span>` : ""}<span class="wx-sp"></span>${!(c.i & 1) ? segs(r) : ""}${pwPill(c)}</div>`;
+    }
+    function compactHTML(c){
+      return `<div class="xl"><span class="xlab">${c.label}</span><span class="xtx">TX ${c.tx}</span>${c.zid ? `<span class="xz">${c.zid}</span>` : ""}</div>
+        <div class="xn"><span class="nm">${nmTxt(c)}</span><span class="xbr"><span class="hb ${bcls(c)}"><s><u style="width:${c.off ? 0 : c.bat}%"></u></s>${c.off ? "—" : c.bat + "%"}</span>${rfHTML2(c, false)}</span><span class="xps">${recPill(c)}${pwPill(c)}</span></div>
+        <div class="xc">${fqHTML(c)}<div class="xmt"><canvas class="mc"></canvas><span class="lv"></span></div>${scaleHTML}</div>
+        <div class="xk"><span class="xst">${statsHTML(c)}</span><canvas class="tc10"></canvas></div>`;
+    }
+    function paintTile(el, c){
+      const html = mode === "big" ? bigHTML(c) : compactHTML(c);
+      el.className = `wt ${mode}${c.lost ? " lost" : c.none ? " none" : c.why ? " warn" : ""}${sel === c.i && detail && dev === "rx12" ? " sel" : ""}`;
+      el.setAttribute("aria-label", `Channel ${c.label}, ${c.off ? (c.lost ? "transmitter lost" : "no transmitter") : c.name}`);
+      if(el._h !== html){ el._h = html; el.innerHTML = html; if(!(c.i & 1)) paintModes(el, c.i >> 1); fitName(el); }
+      drawTen(el, c);
+    }
+    function drawTen(el, c){
+      const cv = el.querySelector(".tc10"); if(!cv || !cv.offsetParent) return;
+      const {g, w, h:hh, d} = prep(cv), P = wxPal(), n = 20, gap = Math.max(1, Math.round(2 * d)), bw = (w - gap * (n - 1) - 6 * d) / n, pad = 3 * d;
+      for(let j = 0; j < n; j++){
+        const k = N60 - n + j, dr = c.drops.includes(k), gone = c.none || (c.lost && k >= (c.lostAt ?? 41)) || (liveOn && c.v[k] <= 30 && !dr);
+        const s = Math.max(0, Math.min(1, (c.v[k] - 38) / 30)), top = 3 * d, bh = gone ? 2 * d : dr ? hh - top : Math.round((hh - top) * (.12 + .88 * s));
+        g.fillStyle = gone ? P.line : dr ? P.rec : s < .45 ? P.warn : P.trk;
+        g.fillRect(Math.round(pad + j * (bw + gap)), hh - bh, Math.max(1, Math.round(bw)), bh);
+      }
     }
     function makeTile(c){
-      const el = document.createElement("div"); el.className = "wx-tile enter"; el.tabIndex = 0; el.setAttribute("role", "button"); el.dataset.i = c.i;
-      el.setAttribute("aria-label", `Channel ${c.label}, ${c.off ? "no transmitter" : c.name}`); el.innerHTML = tileHTML(c);
-      el.addEventListener("click", e => { if(e.target.closest(".fq")){ e.stopPropagation(); openFreq(c.i, e.target.closest(".fq")); return; } select(c.i); }); el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); select(c.i); } });
-      grid.appendChild(el); tiles.set(c.i, el); tro.observe(el); return el;
+      const el = document.createElement("div"); el.tabIndex = 0; el.setAttribute("role", "button"); el.dataset.i = c.i;
+      el.addEventListener("click", e => { const f = e.target.closest(".fq"); if(f){ e.stopPropagation(); openFreq(c.i, f); return; } if(e.target.closest(".wx-seg")) return; select(c.i); });
+      el.addEventListener("keydown", e => { if(e.target === el && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); select(c.i); } });
+      tiles.set(c.i, el); tro.observe(el); paintTile(el, c); return el;
+    }
+    function makeHold(r){
+      const el = document.createElement("div"); el.className = "wt hold"; el.innerHTML = `<b>SINGLE MODE</b><span>${r + 1}A uses both antennas · ${r + 1}B is off</span>`;   /* Nov 21 / GuiBridge "combined" */
+      holds.set(r, el); return el;
     }
     function layout(){
       const W = wrap.clientWidth; if(!W) return;
-      const narrow = innerWidth <= 900, H = narrow ? Math.max(420, innerHeight * .7) : wrap.clientHeight, cfit = w => fitCards(count, w, H, "y3") || (WX_SMALL === "z2" ? fitCards(count, w, H, "z2", narrow ? 96 : 0) : null)   /* phones scroll, so rows keep a readable tracker */,
-        /* Nov 21 (Ferris: "detailed panel squishes information" / "I don't want it to be a floating window"): the panel sits beside
-           the cards; with it open the cards keep the size they have with it closed, fewer fit across and the page scrolls. */
-        yc = !narrow && !det.hidden ? cfit(W + det.offsetWidth + 12) : null,
-        y = yc ? fitCards(count, W, H, yc.kind, yc.ch, true) : cfit(W), f = y ? null : fit(CH.filter(c => shown(c.i)).length, W, H);
-      grid.classList.toggle("cards", !!y); grid.classList.toggle("y3", !!y && y.kind === "y3"); grid.classList.toggle("z2", !!y && y.kind === "z2");
-      grid.style.height = (y ? y.rr * y.cardH + GAP * (y.rr - 1) : f.r * f.h + GAP * (f.r - 1)) + "px";
-      if(y){
-        for(let r = 0; r < y.rx; r++){ const el = card(r); el.classList.remove("leaving");
-          Object.assign(el.style, {left:(r % y.cc) * (y.cw + GAP) + "px", top:Math.floor(r / y.cc) * (y.cardH + GAP) + "px", width:y.cw + "px", height:y.cardH + "px"});
-          el.querySelector(".rch").textContent = 2 * r + 1 < count && RXM[r].dual ? `${r + 1}A · ${r + 1}B` : `${r + 1}A`; paintModes(el, r); }
-        dropCards(y.rx);
-      } else dropCards(0);
-      const vis = CH.filter(c => shown(c.i)).map(c => c.i);
-      CH.forEach(c => {
-        let el = tiles.get(c.i);
-        if(shown(c.i)){
-          if(!el) el = makeTile(c);
-          el.classList.remove("leave"); clearTimeout(el._t);
-          if(y){ const r = c.i >> 1, x0 = (r % y.cc) * (y.cw + GAP), y0 = Math.floor(r / y.cc) * (y.cardH + GAP);
-            Object.assign(el.style, {left:(x0 + 1) + "px", top:(y0 + y.hdr + (c.i & 1) * y.ch) + "px", width:(y.cw - 2) + "px", height:(!RXM[r].dual && Math.ceil(count / 2) >= 9 ? 2 * y.ch : y.ch) + "px"}); }
-          else { const k = vis.indexOf(c.i); Object.assign(el.style, {left:(k % f.c) * (f.w + GAP) + "px", top:Math.floor(k / f.c) * (f.h + GAP) + "px", width:f.w + "px", height:f.h + "px"}); }
-          el.classList.toggle("b", (c.i & 1) === 1);
-          if(el.classList.contains("enter")) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("enter")));
-        } else if(el && !el.classList.contains("leave")){ el.classList.add("leave"); el._t = setTimeout(() => { tro.unobserve(el); el.remove(); tiles.delete(c.i); }, 260); }
-      });
-      tiles.forEach((el, i) => el.classList.toggle("sel", i === sel));
-      /* Nov 21 (Ferris): a single-mode receiver, with up to 8 receivers, keeps its B place and says so there (as Zaxcom's
-         RX8 page marks an empty place); with 9-12 receivers A takes the whole card instead. */
-      const rxN = Math.ceil(count / 2);
-      for(let r = 0; r < 12; r++){
-        let el = holds.get(r); const want = y && r < rxN && 2 * r + 1 < count && !RXM[r].dual && rxN <= 8;
-        if(want){
-          if(!el){ el = document.createElement("div"); el.className = "wx-hold gone";
-            el.innerHTML = `<b>SINGLE MODE</b>`;   /* Nov 21 (Ferris): just the words; the card's SINGLE / DUAL switch changes it */
-            grid.appendChild(el); holds.set(r, el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("gone"))); }
-          clearTimeout(el._t); el.classList.remove("leaving");
-          const x0 = (r % y.cc) * (y.cw + GAP), y0 = Math.floor(r / y.cc) * (y.cardH + GAP);
-          Object.assign(el.style, {left:(x0 + 1) + "px", top:(y0 + y.hdr + y.ch) + "px", width:(y.cw - 2) + "px", height:y.ch + "px"});
-        } else if(el && !el.classList.contains("leaving")){ el.classList.add("gone", "leaving"); el._t = setTimeout(() => { el.remove(); holds.delete(r); }, 260); }
-      }
+      const narrow = innerWidth <= 600, H = wrap.clientHeight, its = [];
+      for(let i = 0; i < count; i++){ if(shown(i)) its.push({c:i}); else if(i & 1) its.push({h:i >> 1}); }
+      const n = Math.max(1, its.length);
+      let cols = Math.max(1, Math.min(4, Math.floor((W + GAP) / (290 + GAP)))), rows = Math.ceil(n / cols), th = (H - GAP * (rows - 1)) / rows, m = "big";
+      if(narrow || cols < 2 || th < 250){ m = "compact"; cols = narrow || W < 760 ? 1 : 2; rows = Math.ceil(n / cols); th = narrow ? 118 : Math.max(84, Math.min(170, (H - GAP * (rows - 1)) / rows)); }
+      else th = Math.min(th, 460);
+      grid.className = "wx-grid " + m + (m === "compact" && th < 100 ? " tight" : ""); Object.assign(grid.style, {gridTemplateColumns:`repeat(${cols}, minmax(0, 1fr))`, gridAutoRows:Math.floor(th) + "px", height:""});
+      if(m !== mode){ mode = m; tiles.forEach(el => { tro.unobserve(el); el.remove(); }); tiles.clear(); holds.forEach(el => el.remove()); holds.clear(); }
+      const keep = new Set();
+      its.forEach(it => { let el;
+        if(it.c != null){ el = tiles.get(it.c) || makeTile(CH[it.c]); keep.add("c" + it.c); } else { el = holds.get(it.h) || makeHold(it.h); keep.add("h" + it.h); }
+        grid.appendChild(el); });
+      tiles.forEach((el, i) => { if(!keep.has("c" + i)){ tro.unobserve(el); el.remove(); tiles.delete(i); } });
+      holds.forEach((el, r) => { if(!keep.has("h" + r)){ el.remove(); holds.delete(r); } });
+      requestAnimationFrame(() => tiles.forEach((el, i) => paintTile(el, CH[i])));
     }
     function renderDetail(){
       /* Nov 21 (Ferris: "no detailed panel for RX8 or Nova. detailed panel squishes information"): RX-12 only, and it
@@ -6175,16 +6274,11 @@ const WX = (() => {
     function refresh(){
       root.classList.toggle("ro", dev === "nova");
       if(devSel.value !== dev || root.classList.contains("waiting") !== !!DEVS[dev].wait) setDev(dev); else layout();
-      tiles.forEach((el, i) => { const c = CH[i], nh = head(c), hd = el.querySelector(".hd");
-        if(hd && el._h !== nh){ el._h = nh; const t = document.createElement("div"); t.innerHTML = nh; hd.replaceWith(t.firstElementChild); fitName(el);
-          el.setAttribute("aria-label", `Channel ${c.label}, ${c.off ? "no transmitter" : c.name}`); }
-        const ns = `<span class="lbl">SIGNAL \u00b7 30 MIN</span>${stat(c)}`, th = el.querySelector(".th"); if(th && el._s !== ns){ el._s = ns; th.innerHTML = ns; }
-        const t = el.querySelector(".tc"); if(t && t.offsetParent) drawTrack(t, c); });
-      cards.forEach((el, r) => paintModes(el, r));
+      tiles.forEach((el, i) => paintTile(el, CH[i]));
       if(detail) renderDetail();
     }
     onLive = () => { if(!root.isConnected){ onLive = null; return; } refresh(); };
-    function select(i){ sel = i; tiles.forEach((el, k) => el.classList.toggle("sel", k === sel)); renderDetail(); }
+    function select(i){ sel = i; tiles.forEach((el, k) => el.classList.toggle("sel", k === sel && detail && dev === "rx12")); renderDetail(); }
     /* Nov 21 (Ferris: "Remove the smaller texts and only show the receiver type and connection status"): no counts or summary */
     function summary(){}
     /* the receiver (and, for an RX-12, its modules) sets the channel count */
@@ -6213,7 +6307,7 @@ const WX = (() => {
       const g = b.classList.contains("rm") ? b : b.parentNode, r = +g.dataset.r, k = g.dataset.k, m = RXM[r];
       if(k === "mode") m.mode = b.classList.contains("rm") ? (m.mode === "ZHD" ? "XR" : "ZHD") : b.dataset.v;
       else { const was = m.dual; m.dual = b.classList.contains("rm") ? !m.dual : b.dataset.v === "1"; if(!m.dual && sel === 2 * r + 1) select(2 * r); if(was !== m.dual) toast(`Receiver ${r + 1}: ${m.dual ? `dual, ${r + 1}A and ${r + 1}B` : `single, ${r + 1}A only`}`); }
-      saveRx(); cards.forEach((el, i) => paintModes(el, i)); paintModes(det, r); layout(); summary(); paintCount();
+      saveRx(); tiles.forEach((el, i) => paintModes(el, i >> 1)); paintModes(det, r); layout(); summary(); paintCount();
     });
     /* the frequency picker: type it or step it by 0.1 MHz; Set retunes */
     let fpop = null;
@@ -6254,7 +6348,7 @@ const WX = (() => {
     sw.checked = detail; sw.addEventListener("change", () => { detail = sw.checked; renderDetail(); save(); });
     ro.observe(wrap); dro.observe(det);
     const onTheme = () => { if(!root.isConnected){ removeEventListener("themechange", onTheme); return; } wxPal.t = null;
-      tiles.forEach((el, i) => { const t = el.querySelector(".tc"), m = el.querySelector(".mc"); if(t && t.offsetParent) drawTrack(t, CH[i]); if(m && m.offsetParent) drawMeter(m, CH[i]); }); renderDetail(); };
+      tiles.forEach((el, i) => { drawTen(el, CH[i]); const m = el.querySelector(".mc"); if(m && m.offsetParent) drawMeter(m, CH[i]); }); renderDetail(); };
     addEventListener("themechange", onTheme);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => tiles.forEach(fitName));
     /* audio moves; REC pills follow the Nova's record state */
@@ -6263,7 +6357,7 @@ const WX = (() => {
     frameHooks.push(dt => {
       acc += dt; if(acc < 0.11) return; acc = 0; tick++;
       const r = sim.state === "RECORDING";
-      if(r !== lastRec){ lastRec = r; tiles.forEach((el, i) => { const c = CH[i], p = el.querySelector(".rc"); p.className = "rc " + recCls(c); p.textContent = recTxt(c); }); summary(); if(detail) renderDetail(); }
+      if(r !== lastRec){ lastRec = r; tiles.forEach((el, i) => paintTile(el, CH[i])); summary(); if(detail) renderDetail(); }
       if(!reduce && !liveOn) CH.forEach((c, i) => { if(!c.off) c.lvNow = Math.max(-40, Math.min(-2, c.lv + Math.sin(tick * .7 + i * 1.3) * 4 + Math.sin(tick * 1.9 + i) * 2.5)); });
       tiles.forEach((el, i) => { const c = CH[i], m = el.querySelector(".mc"), l = el.querySelector(".lv"); if(m && m.offsetParent) drawMeter(m, c); if(l){ l.textContent = c.off ? "—" : Math.round(c.lvNow); l.style.color = lvColor(c); } });
       if(detail){ const c = CH[sel], m = det.querySelector(".dmc"), l = det.querySelector(".dlv"); if(m) drawMeter(m, c); if(l){ l.textContent = c.off ? "—" : Math.round(c.lvNow); l.style.color = lvColor(c); } }
