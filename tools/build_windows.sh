@@ -54,11 +54,12 @@ SerialPort.list().then(l => console.log("serialport loads; ports here:", l.lengt
 DATA="$B/check-data"; mkdir -p "$DATA"
 (cd "$APP/server" && ELECTRON_RUN_AS_NODE=1 NOVA_NODE_MODULES="$(cygpath -w "$APP/server/node_modules")" "$AD/Nova Relay.exe" server.js --port 8099 --no-open --local --no-auto --data "$(cygpath -w "$DATA")" > "$B/check.log" 2>&1) &
 ok=""
-for i in $(seq 1 40); do sleep 0.5; if s="$(curl -fsS http://127.0.0.1:8099/api/status 2>/dev/null)"; then ok=1; break; fi; done
+for i in $(seq 1 40); do sleep 0.5; if s="$(curl -fsS http://127.0.0.1:8099/ 2>/dev/null)"; then ok=1; break; fi; done
 taskkill //F //IM "Nova Relay.exe" >/dev/null 2>&1 || true
 cat "$B/check.log"
 [ -n "$ok" ] || { echo "The server didn't answer"; exit 1; }
-echo "$s" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);console.log("server answers: version",j.version);if(j.version!==process.argv[1])process.exit(1);})' "$V"
+grep -q "PROTO_VERSION = \"$V\"" <<< "$s" || { echo "The server answered, but not with the $V page"; exit 1; }
+echo "server answers with the $V page"
 rm -rf "$DATA" "$B/check.log"
 
 cp "winbuild/READ ME FIRST.txt" "winbuild/Install shortcuts.bat" "$B/"
