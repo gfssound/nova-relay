@@ -1,26 +1,33 @@
-Nova Relay: Windows desktop app
-================================
+Nova Relay: Windows app
+=======================
 
-Nova Relay in its own window, for this computer only. No browser, no Node.js and no internet needed:
-everything is inside the "Nova Relay" folder. Phones and iPads aren't used in this version.
-Works on 64-bit Windows 10 and 11.
+Nova Relay in its own window. No browser, no Node.js and no internet needed: everything is inside the
+"Nova Relay" folder. Works on 64-bit Windows 10 and 11.
 
 Start
-  1. Unzip this whole folder somewhere you keep apps (for example Documents, or C:\Nova Relay).
+  1. Unzip this whole download somewhere you keep apps (for example Documents, or C:\Nova Relay).
   2. Open the "Nova Relay" folder and double-click "Nova Relay.exe".
      The first time, Windows may say it protected your PC (the app has no Microsoft signature):
      click "More info", then "Run anyway".
   3. Optional: double-click "Install shortcuts.bat" to add Nova Relay to the Start menu and desktop.
 
 Connect to the Nova
-  - Plug the Aria-8 in by USB and close NovaTouch (only one program can use the port).
-  - The first time, go to Setup > Connection, pick the Aria's COM port and press Connect
-    (38400 baud, odd parity). After that Nova Relay reconnects to that port by itself.
+  - Plug the Aria-8 in by USB (or the Nova itself with Zaxcom's direct cable) and close NovaTouch:
+    only one program can use the port at a time.
+  - Nova Relay looks for the Nova by itself. If it doesn't find it, go to Setup > Connection, pick the
+    COM port and press Connect (38400 baud, odd parity). After that it reconnects to that port by itself.
   - Close the window to stop Nova Relay.
 
+Phones and iPads
+  Off at first: only this window. To use phones and iPads on the same Wi-Fi, switch on
+  "Phones and iPads" in Setup > Connection, and allow Nova Relay through the Windows
+  firewall when Windows asks. Setup > Connection shows the address to open on them.
+
 Update
-  Unzip the new version in place of the old folder (run "Install shortcuts.bat" again if you moved it).
+  Setup > Updates tells you when there's a new version and installs it (never by itself).
   Settings and capture files are kept in C:\Users\<you>\.nova-remote, shared with the other versions.
 
 Remove
   Delete the folder, and the shortcuts if you made them. Settings stay in C:\Users\<you>\.nova-remote.
+
+The manual is "Nova Relay User Manual.pdf" beside this file, and in the app under Setup > Help.

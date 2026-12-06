@@ -3,6 +3,7 @@ out/
 pkg/
 appimg/
 winbuild/dl/
+winbuild/build/
 pibuild/downloads/
 *.streamDeckPlugin
 *.img.gz

@@ -1,4 +1,4 @@
-/* Nova Relay desktop window (Linux). Starts the cart server for this computer only and shows the remote in its
+/* Nova Relay desktop window (Linux AppImage and, from Dec 6, the Windows app). Starts the cart server for this computer only and shows the remote in its
    own window. No browser, phones or iPads. Closing the window stops everything. */
 "use strict";
 const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
@@ -30,7 +30,8 @@ function spawnServer(port) {
   let log = "";
   /* Electron's own binary runs the server as plain Node. */
   server = spawn(process.execPath, [SERVER, "--port", String(port), "--no-open", "--local"], {
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NOVA_PARENT_RESTARTS: "1" }, cwd: path.dirname(SERVER), stdio: ["ignore", "pipe", "pipe"]
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NOVA_PARENT_RESTARTS: "1", NOVA_NODE_MODULES: path.join(path.dirname(SERVER), "node_modules") },
+    cwd: path.dirname(SERVER), stdio: ["ignore", "pipe", "pipe"], windowsHide: true
   });
   server.stdout.on("data", d => { log += d; process.stdout.write(d); });
   server.stderr.on("data", d => { log += d; process.stderr.write(d); });

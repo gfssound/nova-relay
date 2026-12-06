@@ -266,6 +266,9 @@ setInterval(() => {
 /* ---------------------------------------------------------------- serial port */
 let SerialPortLib = null;
 try { SerialPortLib = require("serialport"); } catch (_) { /* optional */ }
+/* Dec 6: the Windows app carries the serialport package beside its own server copy; an update installed into the data
+   folder runs from there, so the app's window says where to find it (NOVA_NODE_MODULES). */
+if (!SerialPortLib && process.env.NOVA_NODE_MODULES) { try { SerialPortLib = require(path.join(process.env.NOVA_NODE_MODULES, "serialport")); } catch (_) { } }
 const serial = { status: "closed", path: null, baud: null, error: null, capture: null, bytes: 0, via: SerialPortLib ? "serialport" : "system" };
 let serialHandle = null, rxBuf = [], rxStart = 0, rxT = null, captureStream = null;
 /* Every capture line also goes into the rolling 30-minute capture (Nov 18), across port re-openings. */
