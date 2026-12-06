@@ -62,6 +62,7 @@ echo "$s" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{con
 rm -rf "$DATA" "$B/check.log"
 
 cp "winbuild/READ ME FIRST.txt" "winbuild/Install shortcuts.bat" "$B/"
+sed -i 's/\r*$/\r/' "$B/READ ME FIRST.txt" "$B/Install shortcuts.bat"   # Windows line endings (a .bat needs them)
 PARTS=("Nova Relay" "READ ME FIRST.txt" "Install shortcuts.bat")
 if [ -f "$STAGE/public/manual.pdf" ]; then cp "$STAGE/public/manual.pdf" "$B/Nova Relay User Manual.pdf"; PARTS+=("Nova Relay User Manual.pdf"); fi
 mkdir -p "$ROOT/out"; OUT="$ROOT/out/Nova-Relay-$V-Windows.zip"; rm -f "$OUT"
