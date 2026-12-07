@@ -1715,7 +1715,7 @@ function onMessage(c, m) {
     /* Setup › Updates (Nov 18) */
     case "updateCheck": updCheck(c.name || "a device"); break;
     case "updateAuto": if (typeof m.on === "boolean") { upd.auto = m.on; updSave(); updBroadcast(); logAll("ev", `Updates: checking ${m.on ? "on" : "off"} (${c.name || "a device"}).`); if (m.on) updCheck(); } break;
-    case "updateInstall": updFromRepo(c.name || "a device").catch(e => { logAll("er", "Update not installed: " + e.message); send(c, { t: "update", update: updStatus(), fail: e.message }); }); break;
+    case "updateInstall": updFromRepo(c.name || "a device").catch(e => { logAll("er", "Update not installed: " + e.message); send(c, { t: "update", update: updStatus(), fail: e.message, offline: !!e.offline }); }); break;
     case "updateBack": try { updBack(c.name || "a device"); } catch (e) { send(c, { t: "update", update: updStatus(), fail: e.message }); } break;   /* Pi box: set the clock from a device (--set-clock) */
     /* Nov 14: Stream Deck plugged into this computer: switch, brightness, layouts; key pictures for the Setup page. */
     case "deck": deck.set(m, c.name || "a device"); break;
@@ -2429,7 +2429,15 @@ async function updFromRepo(who) {
     const latest = upd.latest && UPD.cmp(upd.latest.version, VERSION) > 0 ? upd.latest : await UPD.checkLatest();
     if (UPD.cmp(latest.version, VERSION) <= 0) throw new Error(`Nova Relay ${VERSION} is already the newest version.`);
     logAll("ev", `Updates: downloading Nova Relay ${latest.version} (asked by ${who})…`);
-    const buf = await UPD.download(latest);
+    let buf;
+    try { buf = await UPD.download(latest); }
+    catch (e) {
+      /* Dec 7 (Ferris's photo: "Update not installed: getaddrinfo ENOTFOUND raw.githubusercontent.com"): the cart computer
+         had seen the update earlier but had no internet when Install was pressed. Say so in words; the page then tries
+         downloading on its own device. */
+      if (e.offline || e.status || !/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|timed out|socket hang up/i.test((e.code || "") + " " + e.message)) throw e;
+      const err = new Error(`The cart computer couldn't reach GitHub to download Nova Relay ${latest.version}: it isn't on the internet right now (${e.code || e.message}).`); err.offline = true; throw err;
+    }
     const no2 = updRefuse.call(null); if (no2 && no2 !== "An update is already being installed.") throw new Error(no2);
     upd.busy = "installing"; updBroadcast();
     updInstalled(UPD.install(buf, updCtx()), who);

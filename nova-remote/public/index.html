@@ -5072,10 +5072,14 @@ function updSend(blob, name){
 async function updInstallLatest(){
   const u = updState();
   if(!u.viaDevice){ net.send({t:"updateInstall"}); return; }
+  updInstallHere(u);
+}
+/* Dec 7: download the update on this device and hand it to the cart computer (it has no internet, or lost it). */
+async function updInstallHere(u){
   updLocal = "downloading"; updChanged();
   try{ const r = await fetch(u.latest.url, {cache:"no-store"}); if(!r.ok) throw new Error("HTTP " + r.status);
     const blob = await r.blob(); updSend(blob, u.latest.file); }
-  catch(e){ updLocal = null; toast("Couldn't download the update on this device (" + e.message + ")."); updChanged(); }
+  catch(e){ updLocal = null; toast(u.afterCart ? "Neither the cart computer nor this device could download it. Connect one of them to the internet and press Install again, or use Install From A File." : "Couldn't download the update on this device (" + e.message + ")."); updChanged(); }
 }
 function updInstallFile(file){
   if(!/\.zip$/i.test(file.name)){ toast("That isn't a Nova Relay update (a .zip)"); return; }
@@ -5084,7 +5088,15 @@ function updInstallFile(file){
 function updGoBack(){ net.send({t:"updateBack"}); }
 function updOnMessage(m){
   cart.update = m.update || cart.update;
-  if(m.fail) toast("Update not installed: " + m.fail);
+  if(m.fail && m.offline){
+    /* Dec 7: the cart computer couldn't download it. Try on this device (a phone or iPad may still have internet);
+       on the cart computer's own window that fails too, and the message says what to do. */
+    cart.update = m.update || cart.update;
+    (async () => { await updDeviceCheck(); const run = (cart.update || {}).running || cart.version || "";
+      if(updDev && updCmp(updDev.version, run) > 0){ toast(`The cart computer has no internet: downloading Nova Relay ${updDev.version} on this device instead…`); updInstallHere({latest:updDev, afterCart:true}); }
+      else toast(m.fail + " Connect it to the internet and press Install again, or use Install From A File."); })();
+  }
+  else if(m.fail) toast("Update not installed: " + m.fail);
   if(m.done) toast(m.done.back ? `Going back to Nova Relay ${m.done.version}… this page reconnects by itself.` : `Installing Nova Relay ${m.done.version}… this page reconnects by itself.`);
   if(cart.update && cart.update.offline && !updDev) updDeviceCheck();
   const u = updState();
