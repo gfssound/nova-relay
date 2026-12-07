@@ -1,11 +1,13 @@
 {
- "version": "0.6.15",
- "file": "Nova-Relay-0.6.15-update.zip",
- "sha256": "e1d9d1d8ed91f308199e8fc1fb56084c4fa4a9f8e9c321990558f2b3df229343",
- "size": 2666277,
- "date": "2026-12-05",
+ "version": "0.6.16",
+ "file": "Nova-Relay-0.6.16-update.zip",
+ "sha256": "c3420b6d5cc2ce16dc7a9905faa423c1c2d0300fbcad99264baef12b45afb5f9",
+ "size": 2703539,
+ "date": "2026-12-07",
  "notes": [
-  "Wireless page redesigned: one tile per channel in the RX-8 style, with transmitter number, name and REC, battery, RF, frequency, the audio meter with its dB scale, the last 10 minutes of signal (amber when weak, red only for a dropout, with now / low / drops), the reason a channel needs a look, and the channel, ZNet ID, ZNet trim and power. On small screens (a 7-inch, say) the tiles condense to wide tiles two across, with the dB scale under each meter",
-  "Meters page: a meter is never wider than it is with six across, so with one to five tracks armed they keep that width beside the dB scale instead of stretching across the screen"
+  "Meters: the transmitter's power status sits at the right end of the name box, and the ZNet ID under the meter across from the track number, white on Zaxcom blue; the ZNet trim keeps its own place on narrow meters too",
+  "Wireless page: ZNet IDs in Zaxcom blue, as on the meters",
+  "Windows app: from 0.6.15, Nova-Relay-<version>-Windows.zip on GitHub Releases (Nova Relay.exe in its own window); updates through Setup > Updates find the serial-port library it carries",
+  "Manual: Windows app section, new pictures, the meter strip's ZNet ID callout"
  ]
 }
