@@ -16,10 +16,10 @@ const T=(text,kids=0,within)=>({text,kids,within});
  await p.evaluate(()=>document.querySelectorAll('.mk-callout').forEach(e=>e.remove()));
  const box=await p.evaluate(i=>{const s=[...document.querySelectorAll('.strip:not(.scale)')]; const a=s[i].getBoundingClientRect(), c=s[i+2].getBoundingClientRect(); return {x:a.left-50,y:a.top-22,width:c.right-a.left+100,height:a.height+44};},anna);
  await p.evaluate(i=>{ const st=[...document.querySelectorAll('.strip:not(.scale)')][i]; const vis=q=>[...st.querySelectorAll(q)].find(e=>e.getBoundingClientRect().width>0);
-   vis('.scrib').dataset.mk='name'; vis('.zpill').dataset.mk='pill'; vis('.xtrim').dataset.mk='trim'; vis('canvas.led').dataset.mk='meter'; vis('.xnm').dataset.mk='num'; vis('.pflb').dataset.mk='pfl'; },anna);
+   vis('.scrib').dataset.mk='name'; vis('.zpill').dataset.mk='pill'; vis('.xtrim').dataset.mk='trim'; vis('canvas.led').dataset.mk='meter'; vis('.xnm').dataset.mk='num'; vis('.xzid').dataset.mk='zid'; vis('.pflb').dataset.mk='pfl'; },anna);
  await marks(p,[
-  {n:1,el:'[data-mk=name]',at:'tl'},{n:2,el:'[data-mk=pill]',at:'b',dx:-20},{n:3,el:'[data-mk=trim]',at:'b',dx:-4},
-  {n:4,el:'[data-mk=meter]',at:'l',dx:2,dy:-60},{n:5,el:'[data-mk=num]',at:'r'},{n:6,el:'[data-mk=pfl]',at:'l',dx:2}]);
+  {n:1,el:'[data-mk=name]',at:'tl'},{n:2,el:'[data-mk=pill]',at:'l',dx:-4},{n:3,el:'[data-mk=trim]',at:'b',dx:-4},
+  {n:4,el:'[data-mk=meter]',at:'l',dx:2,dy:-60},{n:5,el:'[data-mk=num]',at:'r'},{n:6,el:'[data-mk=pfl]',at:'l',dx:2},{n:7,el:'[data-mk=zid]',at:'t'}]);
  await p.waitForTimeout(200); await p.screenshot({path:'02-strip.png',clip:box});
  await p.context().close();
  // 3 plain pages

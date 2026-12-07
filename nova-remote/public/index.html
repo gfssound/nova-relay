@@ -1158,8 +1158,9 @@ main.secs-all .phsec-panel > h3:first-child{display:none}
     .strip .pflb{font-size:clamp(12px,6.6cqi,18px);min-height:clamp(24px,10cqi,38px)}
     .strips-wrap.mx .strip > .xl{font-size:clamp(10px,10.4cqi,17px)}
     @container (max-width:92px){ .xl .wbat b{display:none} }
-    /* narrow strips (16 on a laptop, a phone held sideways): ZNet trim joins the pill on line 1, as before */
-    @container (max-width:120px){ .xl .xzt{display:none} .strip .xl .zpill .zt.mxn{display:inline !important} .strips-wrap.mx .strip > .xl{gap:.2em} }
+    /* narrow strips: tighter gaps. (Until Dec 7 the ZNet trim moved into the pill here; the pill is now only the power
+       word in the name box, so the trim keeps its own place on line 1.) */
+    @container (max-width:120px){ .strips-wrap.mx .strip > .xl{gap:.2em} }
     @container (max-width:80px){ .xl .zpill{font-size:9px} }
     /* Nov 21 (Ferris: "when all 16 are present ... just keep TX battery and RF"): on narrow meters (16 on a laptop, a
        phone held sideways) only battery and RF stay; the other extras and the name-box pill step aside, and lines left
@@ -3840,9 +3841,12 @@ function scaleStrip(hooks){
    lines above the meter ("l1", "l2") and the line under it ("under"); order inside a place follows "order". Fixed;
    Setup › Meters only switches each extra on or off. Sideways (rows, look H2): the number leads the row, name-box items
    sit beside the name, the rest at the right end of the name line; under 26 px rows keep only the numbers. */
-const MX_LAYOUT = {order:["pwr","zid","ztrim","trim","bat","rf","num","rec"],
+/* Dec 7 (Ferris, photo of BOOM01 with two dots: "Put ZNet ID on the Blue, and tx power on purple dots"): transmitter
+   power alone at the right end of the name box; the ZNet ID at the right end of the line under the meter, across from
+   the track number. */
+const MX_LAYOUT = {order:["pwr","ztrim","trim","bat","rf","num","rec","zid"],
   on:{pwr:1, zid:1, ztrim:1, trim:1, bat:1, rf:1, num:1, rec:1},
-  place:{pwr:"name", zid:"name", ztrim:"l1", trim:"l1", bat:"l2", rf:"l2", num:"under", rec:"under"}};
+  place:{pwr:"name", zid:"under", ztrim:"l1", trim:"l1", bat:"l2", rf:"l2", num:"under", rec:"under"}};
 const MX_KEYS = ["pwr","zid","ztrim","trim","bat","rf","num","rec"];
 /* Nov 21 (Ferris: "just enable on/off toggle for extras, not moving where they are"): where each extra goes is fixed
    (MX_LAYOUT); this device keeps only which are on and whether RF shows its %. */
@@ -3858,7 +3862,7 @@ const meterExtras = raw => {
 const mxIn = (k, p) => { const m = meterExtras(); return !!m.on[k] && m.place[k] === p; };
 function placePill(sc){
   if(!sc._zp) return;
-  const w = sc.getBoundingClientRect().width, inBox = !(w && w < 150);   /* Nov 21: always name left; the extras' name-box place decides what rides in the pill */
+  const w = sc.getBoundingClientRect().width, inBox = !(w && w < 100);   /* Dec 7: the pill is just the power word now, so it fits smaller boxes */   /* Nov 21: always name left; the extras' name-box place decides what rides in the pill */
   const dest = inBox ? sc : sc._num; if(sc._zp.parentNode !== dest) dest.append(sc._zp);
 }
 /* Nov 19, 16:40 (Ferris: "The text still looks slightly higher than the green line and blue box"): how far the capitals
