@@ -1,4 +1,4 @@
-Meters: the transmitter's power status sits at the right end of the name box, and the ZNet ID under the meter across from the track number, white on Zaxcom blue; the ZNet trim keeps its own place on narrow meters too
-Wireless page: ZNet IDs in Zaxcom blue, as on the meters
-Windows app: from 0.6.15, Nova-Relay-<version>-Windows.zip on GitHub Releases (Nova Relay.exe in its own window); updates through Setup > Updates find the serial-port library it carries
-Manual: Windows app section, new pictures, the meter strip's ZNet ID callout
+Metadata: a scene or take changed under Current Take while recording now goes on the rolling take on the Nova too (like the note); while stopped, on the last take
+Metadata: going back to a scene already recorded sets the next take to its highest take + 1 (the Nova had been resetting it to 1)
+Take history: the File column is now Segment
+Updates: if the cart computer has lost its internet, Install says so in words, and a phone or iPad that still has internet downloads the update and sends it over
