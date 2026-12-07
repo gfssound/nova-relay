@@ -1035,7 +1035,10 @@ const nova = {
     if (!this.connected) return;
     const sc = BY_KEY.get(k); if (!sc) return;
     if (k === "metadata.history") { this.sendHistory(val); return; }
-    if (k === "note.current") { this.sendCurrentNote(val); return; }
+    if (k === "note.current") { this.sendCurrentTake("note", val); return; }
+    /* Dec 7 (Ferris: "editing a name during recording still doesn't apply"): scene and take of the current take go the
+       same way as its note, as a take-list edit for the rolling file (or, when stopped, the newest take). */
+    if (k === "scene.current" || k === "take.current") { this.sendCurrentTake(k === "scene.current" ? "scene" : "take", val); return; }
     const mode = SEND.get(k);
     if (!mode && QUIET.has(k)) return;
     /* Input settings are written in a 32-entry list (live session 12, Oct 28: trim [N] landed on input N − 10 for
@@ -1128,25 +1131,30 @@ const nova = {
      always goes to the next take. A take-list edit (SET 58) calls SetNote(<segment>, note) for whatever segment it
      names, so the note goes out as a take-list edit: while recording, for the file the Nova reported at REC (161);
      when stopped, for the newest take (the Nova's "current take" then). Scene and take are sent as the Nova has them. */
-  sendCurrentNote(val) {
-    const note = String(val ?? "").slice(0, 40);
+  sendCurrentTake(field, val) {
+    const v = String(val ?? "").slice(0, 40), what = { note: "Note", scene: "Scene", take: "Take" }[field];
     const rec = this.state === "RECORDING", rf = get("ui.recfile");
     const newest = this.history.size ? Math.max(...this.history.keys()) : null;
     const serial = rec && rf && +rf.file > 0 ? +rf.file - 1 : newest;
-    if (serial == null) { logAll("ev", `Note ${JSON.stringify(note)}: kept on the remote only, because the Nova hasn't said which take is ${rec ? "rolling" : "current"} yet.`); return; }
+    if (serial == null) { logAll("ev", `${what} ${JSON.stringify(v)}: kept on the remote only, because the Nova hasn't said which take is ${rec ? "rolling" : "current"} yet.`); return; }
+    if (field !== "note" && !v.trim()) { logAll("ev", `${what}: an empty ${field} isn't sent to the Nova.`); return; }
     const row = this.history.get(serial);
     if (row && newest != null && serial <= newest) {
-      if ((row.note || "") === note) return;
-      this.sendHistory([{ seg: serial, scene: row.scene || "", take: row.take || "", note }]); return;
+      if ((row[field] || "") === v) return;
+      const r = { seg: serial, scene: row.scene || "", take: row.take || "", note: row.note || "" }; r[field] = v;
+      this.sendHistory([r]); return;
     }
-    /* The rolling take isn't in the take list yet: send the same form with the scene/take from the Nova's record report. */
+    /* The rolling take isn't in the take list yet: send the same form with the scene/take from the Nova's record report,
+       and keep the edit in that report so a later edit (or the note) carries it. */
     const size = Math.max(serial, newest ?? -1) + 1;
-    if (size > 255) { logAll("ev", `Note for file ${serial + 1}: kept on the remote only (file numbers above 255 haven't been seen in NovaTouch's form yet).`); return; }
-    const scene = rec && rf ? rf.scene || "" : get("scene.current") || "", take = rec && rf ? rf.take || "" : get("take.current") || "";
+    if (size > 255) { logAll("ev", `${what} for file ${serial + 1}: kept on the remote only (file numbers above 255 haven't been seen in NovaTouch's form yet).`); return; }
+    const cur = { scene: rec && rf ? rf.scene || "" : get("scene.current") || "", take: rec && rf ? rf.take || "" : get("take.current") || "", note: get("note.current") || "" };
+    cur[field] = v;
+    if (rec && rf && field !== "note") { const nrf = { ...rf, [field]: v }; setV("ui.recfile", [], nrf); }
     const text = [];
-    for (const [key, v] of [["scene", scene], ["note", note], ["take", take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(String(v || ""), "latin1"), 0);
+    for (const [key, x] of [["scene", cur.scene], ["note", cur.note], ["take", cur.take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(String(x || ""), "latin1"), 0);
     this.write(NOVA.CMD.SETTING, Buffer.from([58, 0, 5, 1, size, 1, serial, ...text, 0]),
-      `→ Nova  SET  58 METADATA_HISTORY [file ${String(serial + 1).padStart(3, "0")}, rolling: row ${serial} of ${size}] = ${scene}/${take} note ${JSON.stringify(note)}  (note on the current take)`);
+      `→ Nova  SET  58 METADATA_HISTORY [file ${String(serial + 1).padStart(3, "0")}, rolling: row ${serial} of ${size}] = ${cur.scene}/${cur.take} note ${JSON.stringify(cur.note)}  (${field} of the current take)`);
   },
   /* REC and STOP: sent exactly as the Aria-8 sends its own buttons (CMD 25: button, 00 = press, 80 = release).
      The Nova's record state confirms whether it worked. */
@@ -1858,10 +1866,14 @@ function sceneNextLetter(sc) {
 const lastRecordedScene = () => { const r = (get("metadata.history") || []).find(Boolean); return r ? r.scene : get("scene.current"); };
 const sceneKey = v => String(v || "").trim().toUpperCase();
 /* A new scene starts at take 1; a scene already in the take list carries on from its highest take (Nov 12). */
+/* Dec 7 (Ferris: "Going back to a scene already done just now didn't update the take number"): the Nova sets the next
+   take to 1 whenever it is sent a next scene (firmware SETTING_SCENE_NEXT: SetTake(next, "1")), so an empty take ("count
+   on") isn't enough: always send the number, the scene's highest take + 1. */
 const takeForScene = v => {
-  if (!v || sceneKey(v) === sceneKey(lastRecordedScene())) return "";
+  if (!v) return "";
   let best = (get("ui.scenetakes") || {})[sceneKey(v)] ?? null;
   for (const r of get("metadata.history") || []) { if (!r || sceneKey(r.scene) !== sceneKey(v)) continue; const m = String(r.take || "").match(/^\d+/); if (m) best = Math.max(best ?? 0, +m[0]); }
+  if (sceneKey(v) === sceneKey(get("scene.current"))) { const m = String(get("take.current") || "").match(/^\d+/); if (m) best = Math.max(best ?? 0, +m[0]); }
   return best == null ? "1" : String(best + 1);
 };
 function effectiveNextTake() {

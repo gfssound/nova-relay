@@ -23,6 +23,9 @@ const PORT = +(process.env.PORT || 8161);
     await sleep(400);
     const s = await api('/api/status');
     if (s.recording) {
+      /* Dec 7 (Ferris: "editing a name during recording still doesn't apply"): on the second take, the scene is
+         edited on the page (Metadata › Current Take) first, then the note. */
+      if (noted === 1) { await pg.evaluate(() => set('scene.current', [], 'EDITED 9')); await sleep(400); marks.push(`${((Date.now() - t0) / 1000).toFixed(1)} s: scene edited while recording`); }
       const r = await api('/api/note/text/' + encodeURIComponent('ROLLING NOTE ' + (noted + 1)));
       marks.push(`${((Date.now() - t0) / 1000).toFixed(1)} s: note sent while recording (api ok=${r.ok})`);
       noted++;
@@ -41,6 +44,8 @@ const PORT = +(process.env.PORT || 8161);
   for (const s of sets) console.log('  ', s.t, 'id', s.id, ascii(s.hex).slice(10, 70));
   console.log('server:', slog.split('\n').filter(l => /METADATA_HISTORY|Note /.test(l)).join('\n'));
   const got = [1, 2].map(n => sets.some(x => x.id === 58 && ascii(x.hex).includes('ROLLING NOTE ' + n)));
+  const sceneSent = sets.some(x => x.id === 58 && /scene.EDITED 9.note.ROLLING NOTE 1.take.2/.test(ascii(x.hex))), sceneKept = sets.some(x => x.id === 58 && /scene.EDITED 9.note.ROLLING NOTE 2/.test(ascii(x.hex)));
   console.log(got.every(Boolean) && sets.every(x => x.id === 58) ? 'PASS: both notes went to the Nova as take-list edits, and nothing else was written' : 'FAIL: notes reached the Nova: ' + got.join(', '));
+  console.log(sceneSent && sceneKept ? 'PASS: the scene edited while recording went to the Nova, and the note after it kept the new scene' : `FAIL: scene edit sent ${sceneSent}, kept with the note ${sceneKept}`);
   await b.close(); srv.kill(); fake.kill(); await sleep(400); fs.rmSync(data, { recursive: true, force: true });
 })().catch(e => { console.error(e); process.exit(1); });

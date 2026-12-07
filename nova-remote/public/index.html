@@ -2959,11 +2959,13 @@ function highestTake(scene){
   }
   return best;
 }
+/* Dec 7 (Ferris: "Going back to a scene already done just now didn't update the take number"): the Nova sets the next
+   take to 1 whenever it gets a next scene, so a scene always comes with its take number: its highest take + 1 (the
+   current take counts too), or 1 for a new scene. */
 const takeForScene = v => {
-  /* Compare with the scene actually recorded last (take history), since the current scene can be edited by hand. */
-  const last = ((get("metadata.history") || []).find(Boolean) || {}).scene ?? get("scene.current");
-  if(!v || sceneKey(v) === sceneKey(last)) return "";
-  const n = highestTake(v);
+  if(!v) return "";
+  let n = highestTake(v);
+  if(sceneKey(v) === sceneKey(get("scene.current"))){ const m = String(get("take.current") || "").match(/^\d+/); if(m) n = Math.max(n ?? 0, +m[0]); }
   return n == null ? "1" : String(n + 1);
 };
 function setNextScene(v){ set("scene.next", [], v); set("take.next", [], takeForScene(v)); }
@@ -4382,7 +4384,7 @@ function historyTable(n){
   bind("metadata.history", [], hist => {
     const rows = (hist || []).map((r, idx) => r ? {r, idx} : null).filter(Boolean).slice(0, n);
     tb.replaceChildren(...(rows.length ? rows.map(({r, idx}) => {
-      const tr = h("tr", {class:"hrow", tabindex:"0", role:"button", "aria-label":`Edit file ${segText(r)}, take ${r.scene}/${r.take}`},
+      const tr = h("tr", {class:"hrow", tabindex:"0", role:"button", "aria-label":`Edit segment ${segText(r)}, take ${r.scene}/${r.take}`},
         h("td", {class:"mono hseg"}, segText(r), r.edited ? h("span", {class:"hed", title:"Edited here; the Nova hasn't shown the change yet"}, "edited") : null),
         h("td", null, h("b", null, r.scene || "—")), h("td", null, h("b", null, r.take || "—")), h("td", {class:"mono hstart", title:r.start ? (r.exact ? "Start timecode as the Nova reported it" : "Start timecode as Nova Relay saw it (the Nova didn't report this take's start)") : ""}, r.start || "—"), h("td", {class:"mono"}, r.dur == null ? "—" : fmtDur(r.dur)),
         h("td", {class:"hnote"}, r.note || h("span", {class:"hint"}, "—")),
@@ -4392,7 +4394,7 @@ function historyTable(n){
       return tr; }) :
       [h("tr", null, h("td", {colspan:7, class:"hint"}, "No takes yet. Press REC to make one."))]));
   });
-  return h("div", {class:"tbl-wrap"}, h("table", {class:"list hist"}, h("thead", null, h("tr", null, ["File","Scene","Take","Start","Length","Note",""].map(x => h("th", null, x)))), tb));
+  return h("div", {class:"tbl-wrap"}, h("table", {class:"list hist"}, h("thead", null, h("tr", null, ["Segment","Scene","Take","Start","Length","Note",""].map(x => h("th", null, x)))), tb));
 }
 /* Nov 7 (Ferris): the Nova's folder for today's files, and a sound report of every take (CSV, opens in Numbers/Excel). */
 function folderLabel(){
@@ -4431,7 +4433,7 @@ function openTakeEditor(idx, from){
   [sc, tk, nt].forEach(inp => inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); save(); } }));
   const closeBtn = h("button", {type:"button", class:"mclose", "aria-label":"Close", onclick:() => closeModal()}, "×");
   const box = h("div", {class:"modal nt", role:"dialog", "aria-modal":"true", "aria-labelledby":"mtitle"},
-    h("div", {class:"mhead"}, h("h3", {id:"mtitle"}, `File ${segText(r)}`), closeBtn),
+    h("div", {class:"mhead"}, h("h3", {id:"mtitle"}, `Segment ${segText(r)}`), closeBtn),
     h("p", {class:"hint keep"}, [r.folder ? "Folder " + r.folder : "", r.start ? "Started " + r.start : "", r.dur != null ? fmtDur(r.dur) : "", r.fr ? r.fr + " fps" : "", r.ub ? "UB " + r.ub : "", r.tracks ? r.tracks + " tracks" : ""].filter(Boolean).join(" \u00b7 ")),
     r.names && r.names.length ? h("p", {class:"hint keep"}, r.names.join(", ")) : null,
     h("p", {class:"hint keep"}, "Changes go to the Nova, the same way NovaTouch sends them."),

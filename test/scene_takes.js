@@ -15,7 +15,7 @@ const DIR = __dirname, ROOT = path.join(DIR, '..'); const sleep = ms => new Prom
     for(const sc of ["101D", "101d ", "100", "103", "102"]){ setNextScene(sc); out[sc] = get("take.next"); }
     return out;
   });
-  console.log('prototype:', JSON.stringify(r1), '(want 101D 4, 100 8, 103 1, 102 "" = count on)');
+  console.log('prototype:', JSON.stringify(r1), '(want 101D 4, 100 8, 103 1, 102 3: the Nova sets take 1 on any next scene, so the number is always sent)');
   await p.close();
   // 2. installed app, replay
   const got = path.join(DIR, 'fake_st.txt'); try { fs.unlinkSync(got); } catch (_) { }
