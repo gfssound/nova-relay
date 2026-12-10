@@ -1312,7 +1312,7 @@ body[data-view="wireless"] main{overflow:hidden}
 .wx-wait .wn{margin:-4px 0 0;color:var(--muted);font:500 clamp(14px,1.3vw,18px)/1.4 var(--f-body,inherit)}
 .wx-wait .wn b{color:var(--fg);font-weight:700}
 .wx.ro .wx-seg,.wx.ro .rmode{display:none!important}
-.wx.ro .fq{cursor:default}
+.wx.fro .fq{cursor:default}
 /* Dec 4: Wireless tiles in the GuiBridge RX-8 style (big, the default) and their condensed form (compact, 7-inch) */
 .wx{--wt-bg:#2c2f33;--wt-strip:#232528;--wt-well:#17191c;--wt-edge:#3e4147;--wt-box:#4d5157}
 :root[data-theme="day"] .wx{--wt-bg:#ffffff;--wt-strip:#eef1f3;--wt-well:#e4e8eb;--wt-edge:#b3bbc1;--wt-box:#9aa3aa}
@@ -1343,7 +1343,7 @@ body[data-view="wireless"] main{overflow:hidden}
 .wt .xr i{width:7px;background:var(--wt-box)} .wt .xr i.on{background:var(--ok)}
 .wt .xr b{font:600 13px var(--f-body);color:var(--muted);white-space:nowrap}
 .wt .fq{flex:1;min-width:0;align-self:stretch;min-height:48px;box-sizing:border-box;padding:0;background:var(--wt-well);border:1px solid var(--wt-box);border-radius:4px;color:var(--fg);font:600 clamp(18px,8.5cqi,34px) var(--f-mono);cursor:pointer}
-.wx.ro .wt .fq{cursor:default}
+.wx.fro .wt .fq{cursor:default}
 .wt .xa{padding:4px 10px}
 .wt .xmt{display:flex;align-items:center;gap:8px}
 .wt .xmt .mc{flex:1;min-width:0;height:clamp(24px,10cqi,38px);display:block}
@@ -1690,7 +1690,7 @@ img{max-width:100%}
 const SELF_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
 "use strict";
 /* ---------- Parameter schema (from the recorder's published settings table) ---------- */
-const SCHEMA = [{"id":1,"n":"SAMPLE_RATE","t":"Menu","k":"sample.rate","m":["48000","48048","88200","96000"]},{"id":2,"n":"RECORD_PREROLL","t":"Number","k":"record.preroll","r":[0.0,10.0],"s":1,"u":"sec"},{"id":3,"n":"RECORD_TRACKS","t":"Menu","k":"record.tracks","d":[32],"m":["","X"]},{"id":4,"n":"TONE_LEVEL","t":"Number","k":"tone.level","r":[-20.0,-12.0],"s":2.0,"u":"dB"},{"id":5,"n":"TONE_ENABLE","t":"Menu","k":"tone.enable","m":["OFF","ON"]},{"id":6,"n":"HOME_METERS_COUNT","t":"Number","k":"home.meters.count","r":[8.0,20.0],"s":1},{"id":7,"n":"TRACK_NAME","t":"Text","k":"track.name","d":[16]},{"id":8,"n":"TRACK_COLOR","t":"Number","k":"track.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":9,"n":"TRACKMIX_PRESET","t":"Number","k":"trackmix.preset","r":[1.0,8.0],"s":1},{"id":10,"n":"TRACKMIX_NAMES","t":"Text","k":"trackmix.names","d":[8]},{"id":11,"n":"TRACKMIX_PHASE","t":"Menu","k":"trackmix.phase","m":["Normal","Invert"]},{"id":12,"n":"TRACKMIX_FADER","t":"Menu","k":"trackmix.fader","m":["Pre","Post"]},{"id":13,"n":"TRACKMIX_MATRIX","t":"Number","k":"trackmix.matrix","d":[8,16,22],"r":[0.0,7.0],"s":1},{"id":14,"n":"TRACKMIX_ISOMATRIX","t":"Number","k":"trackmix.isomatrix","d":[8,24],"r":[0.0,32767.0],"s":1},{"id":15,"n":"TRACKMIX_COMP","t":"Menu","k":"trackmix.comp","d":[8,16],"m":["OUT","IN"]},{"id":16,"n":"TRACKMIX_TONE","t":"Menu","k":"trackmix.tone","d":[8,16],"m":["","X"]},{"id":17,"n":"TRACKMIX_SLATE","t":"Menu","k":"trackmix.slate","d":[8,16],"m":["","X"]},{"id":18,"n":"TRACKMIX_NEVERCLIP","t":"Menu","k":"trackmix.neverclip","d":[8,16],"m":["","X"]},{"id":19,"n":"TRACKMIX_WHICH","t":"Menu","k":"trackmix.which","m":["TRACK 1","TRACK 2","TRACK 3","TRACK 4","TRACK 5","TRACK 6","TRACK 7","TRACK 8","TRACK 9","TRACK 10","TRACK 11","TRACK 12","TRACK 13","TRACK 14","TRACK 15","TRACK 16"]},{"id":20,"n":"OUTPUTMIX_PRESET","t":"Number","k":"outputmix.preset","r":[1.0,1.0],"s":1},{"id":21,"n":"OUTPUTMIX_NAMES","t":"Text","k":"outputmix.names","d":[1]},{"id":22,"n":"OUTPUTMIX_PHASE","t":"Menu","k":"outputmix.phase","m":["Normal","Invert"]},{"id":23,"n":"OUTPUTMIX_FADER","t":"Menu","k":"outputmix.fader","m":["Pre","Post"]},{"id":24,"n":"OUTPUTMIX_MATRIX","t":"Number","k":"outputmix.matrix","d":[1,8,50],"r":[0.0,7.0],"s":1},{"id":25,"n":"OUTPUTMIX_COMP","t":"Menu","k":"outputmix.comp","d":[1,8],"m":["OUT","IN"]},{"id":26,"n":"OUTPUTMIX_TONE","t":"Menu","k":"outputmix.tone","d":[1,8],"m":["","X"]},{"id":27,"n":"OUTPUTMIX_SLATE","t":"Menu","k":"outputmix.slate","d":[1,8],"m":["","X"]},{"id":28,"n":"OUTPUTMIX_COM1","t":"Menu","k":"outputmix.com1","d":[1,8],"m":["","X"]},{"id":29,"n":"OUTPUTMIX_COM2","t":"Menu","k":"outputmix.com2","d":[1,8],"m":["","X"]},{"id":30,"n":"OUTPUTMIX_TRK1","t":"Menu","k":"outputmix.trk1","d":[1,8],"m":["","X"]},{"id":31,"n":"OUTPUTMIX_TRK2","t":"Menu","k":"outputmix.trk2","d":[1,8],"m":["","X"]},{"id":32,"n":"OUTPUTMIX_NEVERCLIP","t":"Menu","k":"outputmix.neverclip","d":[1,8],"m":["","X"]},{"id":33,"n":"OUTPUTMIX_WHICH","t":"Menu","k":"outputmix.which","m":["OUT 1","OUT 2","OUT 3","OUT 4","OUT 5","OUT 6"]},{"id":34,"n":"OUTPUTMIX_PAN_FOLLOW","t":"Menu","k":"outputmix.pan.follow","m":["OFF","3-4","5-6","3-6"]},{"id":35,"n":"SOURCEROUTE_PHASE","t":"Menu","k":"sourceroute.phase","m":["Normal","Invert"]},{"id":36,"n":"SOURCEROUTE_FADER","t":"Menu","k":"sourceroute.fader","m":["Pre","Post"]},{"id":37,"n":"MIXER_BANK","t":"Menu","k":"mixer.bank","m":["Bank 1","Bank 2","Bank 3"]},{"id":38,"n":"MIXER_ENABLE","t":"Menu","k":"mixer.enable","d":[16],"m":["OFF","ON"]},{"id":39,"n":"MIXER_SOURCE","t":"Base","k":"mixer.source","d":[5,16]},{"id":40,"n":"OUTPUT_SOURCE","t":"Number","k":"output.source","d":[8],"r":[0.0,32.0],"s":1},{"id":41,"n":"HPMIX_PRESET","t":"Number","k":"hpmix.preset","r":[1.0,12.0],"s":1},{"id":42,"n":"HPMIX_NAMES","t":"Text","k":"hpmix.names","d":[12]},{"id":43,"n":"HPMIX_PHASE","t":"Menu","k":"hpmix.phase","m":["Normal","Invert"]},{"id":44,"n":"HPMIX_ENABLE","t":"Menu","k":"hpmix.enable","d":[12],"m":["OFF","ON"]},{"id":45,"n":"HPMIX_TRACKS","t":"Menu","k":"hpmix.tracks","d":[12,20],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":46,"n":"HPMIX_OUTPUTS","t":"Menu","k":"hpmix.outputs","d":[12,8],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":47,"n":"HPMIX_RETURNS","t":"Menu","k":"hpmix.returns","d":[12,2],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":48,"n":"HPMIX_ZNET_SELECT","t":"Number","k":"hpmix.znet.select","d":[12],"r":[-1.0,5.0],"s":1},{"id":49,"n":"TAPEMIX_PHASE","t":"Menu","k":"tapemix.phase","m":["Normal","Invert"]},{"id":50,"n":"TAPEMIX_TRACKS","t":"Menu","k":"tapemix.tracks","d":[20],"m":["","X","/X"]},{"id":51,"n":"TAPEMIX_OUTPUTS","t":"Menu","k":"tapemix.outputs","d":[8],"m":["","X","/X"]},{"id":52,"n":"TAPEMIX_RETURNS","t":"Menu","k":"tapemix.returns","d":[2],"m":["","X","/X"]},{"id":53,"n":"MONOMIX_PHASE","t":"Menu","k":"monomix.phase","m":["Normal","Invert"]},{"id":54,"n":"MONOMIX_TRACKS","t":"Menu","k":"monomix.tracks","d":[20],"m":["","X","/X"]},{"id":55,"n":"MONOMIX_OUTPUTS","t":"Menu","k":"monomix.outputs","d":[8],"m":["","X","/X"]},{"id":56,"n":"MONOMIX_RETURNS","t":"Menu","k":"monomix.returns","d":[2],"m":["","X","/X"]},{"id":57,"n":"METADATA_CONTINUITY","t":"Menu","k":"metadata.continuity","m":["Approve","Allow"]},{"id":58,"n":"METADATA_HISTORY","t":"Table","k":"metadata.history","d":[10]},{"id":59,"n":"SCENE_CURRENT","t":"Text","k":"scene.current"},{"id":60,"n":"SCENE_NEXT","t":"Text","k":"scene.next"},{"id":61,"n":"SCENE_CONTINUITY","t":"Text","k":"scene.continuity"},{"id":62,"n":"TAKE_CURRENT","t":"Text","k":"take.current"},{"id":63,"n":"TAKE_NEXT","t":"Text","k":"take.next"},{"id":64,"n":"TAKE_CONTINUITY","t":"Text","k":"take.continuity"},{"id":65,"n":"NOTE_CURRENT","t":"Text","k":"note.current"},{"id":66,"n":"NOTE_NEXT","t":"Text","k":"note.next"},{"id":67,"n":"NOTE_PRESET","t":"Text","k":"note.preset","d":[10]},{"id":68,"n":"INPUT_CHANNEL","t":"Number","k":"input.channel","r":[1.0,22.0],"s":1},{"id":69,"n":"INPUT_WARNING","t":"Number","k":"input.warning","d":[22],"r":[0.0,1.0],"s":1},{"id":70,"n":"INPUT_LEVEL","t":"Menu","k":"input.level","d":[22],"m":["MIC","LINE"]},{"id":71,"n":"INPUT_POWER48V","t":"Menu","k":"input.power48V","d":[22],"m":["OFF","ON"]},{"id":72,"n":"INPUT_DELAY_ENABLE","t":"Menu","k":"input.delay.enable","d":[22],"m":["OFF","ON"]},{"id":73,"n":"INPUT_DELAY_TIME","t":"Number","k":"input.delay.time","d":[22],"r":[0.0,100.0],"s":0.1,"u":"ms"},{"id":74,"n":"INPUT_HPF_ENABLE","t":"Menu","k":"input.hpf.enable","d":[22],"m":["OFF","ON"]},{"id":75,"n":"INPUT_HPF_FREQ","t":"Number","k":"input.hpf.freq","d":[22],"r":[40.0,230.0],"s":10.0,"u":"Hz"},{"id":76,"n":"INPUT_TRIM_LEVEL","t":"Number","k":"input.trim.level","d":[22],"r":[-20.0,30.0],"s":1,"u":"dB"},{"id":77,"n":"INPUT_TRIM_MODE","t":"Menu","k":"input.trim.mode","d":[22],"m":["NOMAD","ZAXNET"]},{"id":78,"n":"INPUT_ZAXNET_ID","t":"Number","k":"input.zaxnet.id","d":[22],"r":[1.0,30.0],"s":1},{"id":79,"n":"INPUT_COMPRESS_ENABLE","t":"Menu","k":"input.compress.enable","d":[22],"m":["OFF","ON"]},{"id":80,"n":"INPUT_COMPRESS_ATTACK","t":"Number","k":"input.compress.attack","d":[3],"r":[1.0,100.0],"s":1,"u":"mS"},{"id":81,"n":"INPUT_COMPRESS_DECAY","t":"Number","k":"input.compress.decay","d":[3],"r":[1.0,100.0],"s":1,"u":"mS"},{"id":82,"n":"INPUT_COMPRESS_THRESH","t":"Number","k":"input.compress.thresh","d":[3],"r":[-20.0,0.0],"s":1,"u":"dB"},{"id":83,"n":"INPUT_COMPRESS_RATIO","t":"Number","k":"input.compress.ratio","d":[3],"r":[1.1,20.0],"s":0.1,"u":":1"},{"id":84,"n":"INPUT_COMPRESS_GAIN","t":"Number","k":"input.compress.gain","d":[3],"r":[-12.0,12.0],"s":1,"u":"dB"},{"id":85,"n":"INPUT_SOURCE","t":"Number","k":"input.source","d":[22],"r":[0.0,64.0],"s":1},{"id":86,"n":"INPUT_EQ","t":"Menu","k":"input.eq","d":[22],"m":["OFF","ON"]},{"id":87,"n":"INPUT_CL","t":"Menu","k":"input.cl","d":[22],"m":["OFF","ON"]},{"id":88,"n":"INPUT_HPF","t":"Menu","k":"input.hpf","d":[22],"m":["OFF","ON"]},{"id":89,"n":"INPUT_NTC1","t":"Menu","k":"input.ntc1","d":[22],"m":["OFF","ON"]},{"id":90,"n":"INPUT_NTC2","t":"Menu","k":"input.ntc2","d":[22],"m":["OFF","ON"]},{"id":91,"n":"INPUT_PHASE","t":"Menu","k":"input.phase","d":[22],"m":["Normal","Invert"]},{"id":92,"n":"INPUT_DLY","t":"Menu","k":"input.dly","d":[22],"m":["OFF","ON"]},{"id":93,"n":"INPUT_NAME","t":"Text","k":"input.name","d":[22]},{"id":94,"n":"INPUT_COLOR","t":"Number","k":"input.color","d":[22],"r":[0.0,16777215.0],"s":1},{"id":95,"n":"INPUT_NOTCH_ENABLE","t":"Menu","k":"input.notch.enable","d":[22,2],"m":["OFF","ON"]},{"id":96,"n":"INPUT_NOTCH_FREQ","t":"Number","k":"input.notch.freq","d":[22,2],"r":[20.0,15000.0],"s":1,"u":"Hz"},{"id":97,"n":"INPUT_NOTCH_Q","t":"Number","k":"input.notch.q","d":[22,2],"r":[0.1,5.0],"s":0.1},{"id":98,"n":"NAMES_CHARACTER_NAME","t":"Text","k":"names.character.name","d":[16]},{"id":99,"n":"NAMES_CHARACTER_COLOR","t":"Number","k":"names.character.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":100,"n":"NAMES_PRESET_NAME","t":"Text","k":"names.preset.name","d":[16]},{"id":101,"n":"NAMES_PRESET_COLOR","t":"Number","k":"names.preset.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":102,"n":"TIMECODE_OUT","t":"Menu","k":"timecode.out","m":["Disk","Generator"]},{"id":103,"n":"TIMECODE_DISPLAYED","t":"Menu","k":"timecode.displayed","m":["Disk","Generator"]},{"id":104,"n":"TIMECODE_FRAMERATE","t":"Menu","k":"timecode.framerate","m":["23.98","24","25","29.97NDF","29.97DF","30NDF","30DF"]},{"id":105,"n":"TIMECODE_INCUSERBITS","t":"Menu","k":"timecode.incuserbits","m":["OFF","ON"]},{"id":106,"n":"TIMECODE_RUNMODE","t":"Menu","k":"timecode.runmode","m":["Free Run","Rec-Run","C-Jam All","C-Jam TC","C-Jam UB"]},{"id":107,"n":"TIMECODE_AUTOJAM","t":"Menu","k":"timecode.autojam","m":["OFF","ON"]},{"id":108,"n":"TIMECODE_READER_TC","t":"Timecode","k":"timecode.reader.tc"},{"id":109,"n":"TIMECODE_READER_UB","t":"Userbits","k":"timecode.reader.ub"},{"id":110,"n":"TIMECODE_GENERATOR_TC","t":"Timecode","k":"timecode.generator.tc"},{"id":111,"n":"TIMECODE_GENERATOR_UB","t":"Userbits","k":"timecode.generator.ub"},{"id":112,"n":"MIRROR_DRIVE","t":"Menu","k":"mirror.drive","m":["Internal DVD","Firewire #1"]},{"id":113,"n":"MIRROR_FIREWIRE_POWER","t":"Menu","k":"mirror.firewire.power","m":["OFF","ON"]},{"id":114,"n":"MIRROR_FILETYPE","t":"Menu","k":"mirror.filetype","m":["Wav Mono","Wav Poly","Wav Mono F","Wav Poly F","ZAX File"]},{"id":115,"n":"MIRROR_RESOLUTION","t":"Menu","k":"mirror.resolution","m":["16 bits","24 bits"]},{"id":116,"n":"MIRROR_SRC","t":"Menu","k":"mirror.src","m":["Off","44100","47952","48000","48048","88200","96000","96096","192000"]},{"id":117,"n":"MIRROR_MODE","t":"Menu","k":"mirror.mode","m":["OFF","ON"]},{"id":118,"n":"MIRROR_STARTSEG","t":"Number","k":"mirror.startseg","r":[0.0,999.0],"s":1},{"id":119,"n":"MIRROR_ENDSEG","t":"Number","k":"mirror.endseg","r":[0.0,999.0],"s":1},{"id":120,"n":"MIRROR_TIMESTAMP","t":"Menu","k":"mirror.timestamp","m":["Pull Up","Pull Down"]},{"id":121,"n":"MIRROR_TRACKS","t":"Number","k":"mirror.tracks","d":[32],"r":[0.0,1.0],"s":1},{"id":122,"n":"SETUP_TRANSPORT","t":"Menu","k":"setup.transport","m":["Auto-load","Normal","T.C. Chase"]},{"id":123,"n":"SETUP_GPI1_REMOTEROLL","t":"Menu","k":"setup.gpi1.remoteroll","m":["Off","Rising Edge","Falling Edge"]},{"id":124,"n":"SETUP_SERIAL_REMOTEROLL","t":"Menu","k":"setup.serial.remoteroll","m":["Off","On"]},{"id":125,"n":"SETUP_SERIAL_MODE","t":"Menu","k":"setup.serial.mode","m":["RS-422","RS-232"]},{"id":126,"n":"SETUP_MASTER_MODE","t":"Menu","k":"setup.master.mode","m":["Off","Play Switches"]},{"id":127,"n":"SCRIPT_FILE","t":"Text","k":"script.file"},{"id":128,"n":"SCRIPT_SHOW_ACTIONS","t":"Menu","k":"script.show.actions","m":["OFF","ON"]},{"id":129,"n":"SCRIPT_EDIT_ENABLE","t":"Menu","k":"script.edit.enable","m":["OFF","ON"]},{"id":130,"n":"SCRIPT_SCROLL_STEP","t":"Menu","k":"script.scroll.step","m":["1/4","1/3","1/2","3/4","1"]},{"id":131,"n":"SCRIPT_FONT","t":"Menu","k":"script.font","m":["Normal","Medium","Large"]},{"id":132,"n":"STORE_CURRENT","t":"Text","k":"store.current"},{"id":133,"n":"STORE_SEGMENT","t":"Text","k":"store.segment"},{"id":134,"n":"STORE_FOLDER","t":"Text","k":"store.folder"},{"id":135,"n":"SERIAL_PORT","t":"SerialPort","k":"serial.port"},{"id":136,"n":"CAMERA_NAME","t":"Menu","k":"camera.name","m":["A","B","C","D","E","F","G"]},{"id":137,"n":"HOME_METERS_SOURCE","t":"Menu","k":"home.meters.source","m":["TRACKS","OUT"]},{"id":138,"n":"MP3RECORD_MODE","t":"Menu","k":"mp3record.mode","m":["Nomad Follow","Manual"]},{"id":139,"n":"WIRELESSRX_CENTERFREQ","t":"Number","k":"wirelessrx.centerfreq","r":[550.0,590.0],"s":1,"u":"MHz"},{"id":140,"n":"CONTROLLER_BACKLIGHT","t":"Number","k":"controller.backlight","r":[0.0,30.0],"s":1},{"id":141,"n":"NEVERCLIP_ATTENUATION","t":"Menu","k":"neverclip.attenuation","m":["OFF","-6dB","-12dB","-18dB","-24dB"]},{"id":142,"n":"BATTERY_STATUS","t":"Base","k":"battery.status"},{"id":143,"n":"DRIVE_TIME_REMAINING","t":"Base","k":"drive.time.remaining"},{"id":144,"n":"DRIVE_TIME_ELAPSED","t":"Base","k":"drive.time.elapsed"},{"id":145,"n":"STATUS_TEXT","t":"Base","k":"status.text"},{"id":146,"n":"METERS_METER_HOLD","t":"Number","k":"meters.meter.hold","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":147,"n":"METERS_METER_DECAY","t":"Number","k":"meters.meter.decay","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":148,"n":"METERS_PEAK_HOLD","t":"Number","k":"meters.peak.hold","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":149,"n":"METERS_PEAK_DECAY","t":"Number","k":"meters.peak.decay","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":150,"n":"PLAYER_CLIP","t":"Number","k":"player.clip","r":[0.0,13.0],"s":1},{"id":151,"n":"PLAYER_CLIPS","t":"Table","k":"player.clips","d":[14]},{"id":152,"n":"UI_UPDATE_PERIOD","t":"Number","k":"ui.update.period","r":[5.0,100.0],"s":1,"u":"ms"},{"id":153,"n":"INPUT_CONFIGURE","t":"Number","k":"input.configure","r":[1.0,22.0],"s":1},{"id":154,"n":"INPUT_COMPRESS_LINK","t":"Menu","k":"input.compress.link","d":[22],"m":["NONE","GROUP A","GROUP B","GROUP C"]},{"id":155,"n":"HPMIX2_PHASE","t":"Menu","k":"hpmix2.phase","m":["Normal","Invert"]},{"id":156,"n":"HPMIX2_TRACKS","t":"Menu","k":"hpmix2.tracks","d":[20],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":157,"n":"HPMIX2_OUTPUTS","t":"Menu","k":"hpmix2.outputs","d":[8],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":158,"n":"HPMIX2_RETURNS","t":"Menu","k":"hpmix2.returns","d":[2],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":159,"n":"METERS_COUNT","t":"Number","k":"meters.count","r":[8.0,14.0],"s":1},{"id":160,"n":"METERS_SOURCE","t":"Number","k":"meters.source","d":[16],"r":[-1.0,22.0],"s":1},{"id":161,"n":"MP3_RECORD_FILE","t":"Table","k":"mp3.record.file"},{"id":162,"n":"MP3_RECORD_METADATA","t":"Table","k":"mp3.record.metadata"},{"id":163,"n":"FADERS_ZAXNET_ID","t":"Number","k":"faders.zaxnet.id","d":[5,16],"r":[1.0,30.0],"s":1},{"id":164,"n":"FADERS_MODE","t":"Menu","k":"faders.mode","d":[5,16],"m":["","T","Z"]}];
+const SCHEMA = [{"id":1,"n":"SAMPLE_RATE","t":"Menu","k":"sample.rate","m":["48000","48048","88200","96000"]},{"id":2,"n":"RECORD_PREROLL","t":"Number","k":"record.preroll","r":[0.0,10.0],"s":1,"u":"sec"},{"id":3,"n":"RECORD_TRACKS","t":"Menu","k":"record.tracks","d":[32],"m":["","X"]},{"id":4,"n":"TONE_LEVEL","t":"Number","k":"tone.level","r":[-20.0,-12.0],"s":2.0,"u":"dB"},{"id":5,"n":"TONE_ENABLE","t":"Menu","k":"tone.enable","m":["OFF","ON"]},{"id":6,"n":"HOME_METERS_COUNT","t":"Number","k":"home.meters.count","r":[8.0,20.0],"s":1},{"id":7,"n":"TRACK_NAME","t":"Text","k":"track.name","d":[16]},{"id":8,"n":"TRACK_COLOR","t":"Number","k":"track.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":9,"n":"TRACKMIX_PRESET","t":"Number","k":"trackmix.preset","r":[1.0,8.0],"s":1},{"id":10,"n":"TRACKMIX_NAMES","t":"Text","k":"trackmix.names","d":[8]},{"id":11,"n":"TRACKMIX_PHASE","t":"Menu","k":"trackmix.phase","m":["Normal","Invert"]},{"id":12,"n":"TRACKMIX_FADER","t":"Menu","k":"trackmix.fader","m":["Pre","Post"]},{"id":13,"n":"TRACKMIX_MATRIX","t":"Number","k":"trackmix.matrix","d":[8,16,22],"r":[0.0,7.0],"s":1},{"id":14,"n":"TRACKMIX_ISOMATRIX","t":"Number","k":"trackmix.isomatrix","d":[8,24],"r":[0.0,32767.0],"s":1},{"id":15,"n":"TRACKMIX_COMP","t":"Menu","k":"trackmix.comp","d":[8,16],"m":["OUT","IN"]},{"id":16,"n":"TRACKMIX_TONE","t":"Menu","k":"trackmix.tone","d":[8,16],"m":["","X"]},{"id":17,"n":"TRACKMIX_SLATE","t":"Menu","k":"trackmix.slate","d":[8,16],"m":["","X"]},{"id":18,"n":"TRACKMIX_NEVERCLIP","t":"Menu","k":"trackmix.neverclip","d":[8,16],"m":["","X"]},{"id":19,"n":"TRACKMIX_WHICH","t":"Menu","k":"trackmix.which","m":["TRACK 1","TRACK 2","TRACK 3","TRACK 4","TRACK 5","TRACK 6","TRACK 7","TRACK 8","TRACK 9","TRACK 10","TRACK 11","TRACK 12","TRACK 13","TRACK 14","TRACK 15","TRACK 16"]},{"id":20,"n":"OUTPUTMIX_PRESET","t":"Number","k":"outputmix.preset","r":[1.0,1.0],"s":1},{"id":21,"n":"OUTPUTMIX_NAMES","t":"Text","k":"outputmix.names","d":[8]},{"id":22,"n":"OUTPUTMIX_PHASE","t":"Menu","k":"outputmix.phase","m":["Normal","Invert"]},{"id":23,"n":"OUTPUTMIX_FADER","t":"Menu","k":"outputmix.fader","m":["Pre","Post"]},{"id":24,"n":"OUTPUTMIX_MATRIX","t":"Number","k":"outputmix.matrix","d":[1,8,50],"r":[0.0,7.0],"s":1},{"id":25,"n":"OUTPUTMIX_COMP","t":"Menu","k":"outputmix.comp","d":[1,8],"m":["OUT","IN"]},{"id":26,"n":"OUTPUTMIX_TONE","t":"Menu","k":"outputmix.tone","d":[1,8],"m":["","X"]},{"id":27,"n":"OUTPUTMIX_SLATE","t":"Menu","k":"outputmix.slate","d":[1,8],"m":["","X"]},{"id":28,"n":"OUTPUTMIX_COM1","t":"Menu","k":"outputmix.com1","d":[1,8],"m":["","X"]},{"id":29,"n":"OUTPUTMIX_COM2","t":"Menu","k":"outputmix.com2","d":[1,8],"m":["","X"]},{"id":30,"n":"OUTPUTMIX_TRK1","t":"Menu","k":"outputmix.trk1","d":[1,8],"m":["","X"]},{"id":31,"n":"OUTPUTMIX_TRK2","t":"Menu","k":"outputmix.trk2","d":[1,8],"m":["","X"]},{"id":32,"n":"OUTPUTMIX_NEVERCLIP","t":"Menu","k":"outputmix.neverclip","d":[1,8],"m":["","X"]},{"id":33,"n":"OUTPUTMIX_WHICH","t":"Menu","k":"outputmix.which","m":["OUT 1","OUT 2","OUT 3","OUT 4","OUT 5","OUT 6"]},{"id":34,"n":"OUTPUTMIX_PAN_FOLLOW","t":"Menu","k":"outputmix.pan.follow","m":["OFF","3-4","5-6","3-6"]},{"id":35,"n":"SOURCEROUTE_PHASE","t":"Menu","k":"sourceroute.phase","m":["Normal","Invert"]},{"id":36,"n":"SOURCEROUTE_FADER","t":"Menu","k":"sourceroute.fader","m":["Pre","Post"]},{"id":37,"n":"MIXER_BANK","t":"Menu","k":"mixer.bank","m":["Bank 1","Bank 2","Bank 3"]},{"id":38,"n":"MIXER_ENABLE","t":"Menu","k":"mixer.enable","d":[16],"m":["OFF","ON"]},{"id":39,"n":"MIXER_SOURCE","t":"Base","k":"mixer.source","d":[5,16]},{"id":40,"n":"OUTPUT_SOURCE","t":"Number","k":"output.source","d":[8],"r":[0.0,32.0],"s":1},{"id":41,"n":"HPMIX_PRESET","t":"Number","k":"hpmix.preset","r":[1.0,12.0],"s":1},{"id":42,"n":"HPMIX_NAMES","t":"Text","k":"hpmix.names","d":[12]},{"id":43,"n":"HPMIX_PHASE","t":"Menu","k":"hpmix.phase","m":["Normal","Invert"]},{"id":44,"n":"HPMIX_ENABLE","t":"Menu","k":"hpmix.enable","d":[12],"m":["OFF","ON"]},{"id":45,"n":"HPMIX_TRACKS","t":"Menu","k":"hpmix.tracks","d":[12,20],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":46,"n":"HPMIX_OUTPUTS","t":"Menu","k":"hpmix.outputs","d":[12,8],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":47,"n":"HPMIX_RETURNS","t":"Menu","k":"hpmix.returns","d":[12,2],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":48,"n":"HPMIX_ZNET_SELECT","t":"Number","k":"hpmix.znet.select","d":[12],"r":[-1.0,5.0],"s":1},{"id":49,"n":"TAPEMIX_PHASE","t":"Menu","k":"tapemix.phase","m":["Normal","Invert"]},{"id":50,"n":"TAPEMIX_TRACKS","t":"Menu","k":"tapemix.tracks","d":[20],"m":["","X","/X"]},{"id":51,"n":"TAPEMIX_OUTPUTS","t":"Menu","k":"tapemix.outputs","d":[8],"m":["","X","/X"]},{"id":52,"n":"TAPEMIX_RETURNS","t":"Menu","k":"tapemix.returns","d":[2],"m":["","X","/X"]},{"id":53,"n":"MONOMIX_PHASE","t":"Menu","k":"monomix.phase","m":["Normal","Invert"]},{"id":54,"n":"MONOMIX_TRACKS","t":"Menu","k":"monomix.tracks","d":[20],"m":["","X","/X"]},{"id":55,"n":"MONOMIX_OUTPUTS","t":"Menu","k":"monomix.outputs","d":[8],"m":["","X","/X"]},{"id":56,"n":"MONOMIX_RETURNS","t":"Menu","k":"monomix.returns","d":[2],"m":["","X","/X"]},{"id":57,"n":"METADATA_CONTINUITY","t":"Menu","k":"metadata.continuity","m":["Approve","Allow"]},{"id":58,"n":"METADATA_HISTORY","t":"Table","k":"metadata.history","d":[10]},{"id":59,"n":"SCENE_CURRENT","t":"Text","k":"scene.current"},{"id":60,"n":"SCENE_NEXT","t":"Text","k":"scene.next"},{"id":61,"n":"SCENE_CONTINUITY","t":"Text","k":"scene.continuity"},{"id":62,"n":"TAKE_CURRENT","t":"Text","k":"take.current"},{"id":63,"n":"TAKE_NEXT","t":"Text","k":"take.next"},{"id":64,"n":"TAKE_CONTINUITY","t":"Text","k":"take.continuity"},{"id":65,"n":"NOTE_CURRENT","t":"Text","k":"note.current"},{"id":66,"n":"NOTE_NEXT","t":"Text","k":"note.next"},{"id":67,"n":"NOTE_PRESET","t":"Text","k":"note.preset","d":[10]},{"id":68,"n":"INPUT_CHANNEL","t":"Number","k":"input.channel","r":[1.0,22.0],"s":1},{"id":69,"n":"INPUT_WARNING","t":"Number","k":"input.warning","d":[22],"r":[0.0,1.0],"s":1},{"id":70,"n":"INPUT_LEVEL","t":"Menu","k":"input.level","d":[22],"m":["MIC","LINE"]},{"id":71,"n":"INPUT_POWER48V","t":"Menu","k":"input.power48V","d":[22],"m":["OFF","ON"]},{"id":72,"n":"INPUT_DELAY_ENABLE","t":"Menu","k":"input.delay.enable","d":[22],"m":["OFF","ON"]},{"id":73,"n":"INPUT_DELAY_TIME","t":"Number","k":"input.delay.time","d":[22],"r":[0.0,100.0],"s":0.1,"u":"ms"},{"id":74,"n":"INPUT_HPF_ENABLE","t":"Menu","k":"input.hpf.enable","d":[22],"m":["OFF","ON"]},{"id":75,"n":"INPUT_HPF_FREQ","t":"Number","k":"input.hpf.freq","d":[22],"r":[40.0,230.0],"s":10.0,"u":"Hz"},{"id":76,"n":"INPUT_TRIM_LEVEL","t":"Number","k":"input.trim.level","d":[22],"r":[-20.0,30.0],"s":1,"u":"dB"},{"id":77,"n":"INPUT_TRIM_MODE","t":"Menu","k":"input.trim.mode","d":[22],"m":["NOMAD","ZAXNET"]},{"id":78,"n":"INPUT_ZAXNET_ID","t":"Number","k":"input.zaxnet.id","d":[22],"r":[1.0,30.0],"s":1},{"id":79,"n":"INPUT_COMPRESS_ENABLE","t":"Menu","k":"input.compress.enable","d":[22],"m":["OFF","ON"]},{"id":80,"n":"INPUT_COMPRESS_ATTACK","t":"Number","k":"input.compress.attack","d":[3],"r":[1.0,100.0],"s":1,"u":"mS"},{"id":81,"n":"INPUT_COMPRESS_DECAY","t":"Number","k":"input.compress.decay","d":[3],"r":[1.0,100.0],"s":1,"u":"mS"},{"id":82,"n":"INPUT_COMPRESS_THRESH","t":"Number","k":"input.compress.thresh","d":[3],"r":[-20.0,0.0],"s":1,"u":"dB"},{"id":83,"n":"INPUT_COMPRESS_RATIO","t":"Number","k":"input.compress.ratio","d":[3],"r":[1.1,20.0],"s":0.1,"u":":1"},{"id":84,"n":"INPUT_COMPRESS_GAIN","t":"Number","k":"input.compress.gain","d":[3],"r":[-12.0,12.0],"s":1,"u":"dB"},{"id":85,"n":"INPUT_SOURCE","t":"Number","k":"input.source","d":[22],"r":[0.0,64.0],"s":1},{"id":86,"n":"INPUT_EQ","t":"Menu","k":"input.eq","d":[22],"m":["OFF","ON"]},{"id":87,"n":"INPUT_CL","t":"Menu","k":"input.cl","d":[22],"m":["OFF","ON"]},{"id":88,"n":"INPUT_HPF","t":"Menu","k":"input.hpf","d":[22],"m":["OFF","ON"]},{"id":89,"n":"INPUT_NTC1","t":"Menu","k":"input.ntc1","d":[22],"m":["OFF","ON"]},{"id":90,"n":"INPUT_NTC2","t":"Menu","k":"input.ntc2","d":[22],"m":["OFF","ON"]},{"id":91,"n":"INPUT_PHASE","t":"Menu","k":"input.phase","d":[22],"m":["Normal","Invert"]},{"id":92,"n":"INPUT_DLY","t":"Menu","k":"input.dly","d":[22],"m":["OFF","ON"]},{"id":93,"n":"INPUT_NAME","t":"Text","k":"input.name","d":[22]},{"id":94,"n":"INPUT_COLOR","t":"Number","k":"input.color","d":[22],"r":[0.0,16777215.0],"s":1},{"id":95,"n":"INPUT_NOTCH_ENABLE","t":"Menu","k":"input.notch.enable","d":[22,2],"m":["OFF","ON"]},{"id":96,"n":"INPUT_NOTCH_FREQ","t":"Number","k":"input.notch.freq","d":[22,2],"r":[20.0,15000.0],"s":1,"u":"Hz"},{"id":97,"n":"INPUT_NOTCH_Q","t":"Number","k":"input.notch.q","d":[22,2],"r":[0.1,5.0],"s":0.1},{"id":98,"n":"NAMES_CHARACTER_NAME","t":"Text","k":"names.character.name","d":[16]},{"id":99,"n":"NAMES_CHARACTER_COLOR","t":"Number","k":"names.character.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":100,"n":"NAMES_PRESET_NAME","t":"Text","k":"names.preset.name","d":[16]},{"id":101,"n":"NAMES_PRESET_COLOR","t":"Number","k":"names.preset.color","d":[16],"r":[0.0,16777215.0],"s":1},{"id":102,"n":"TIMECODE_OUT","t":"Menu","k":"timecode.out","m":["Disk","Generator"]},{"id":103,"n":"TIMECODE_DISPLAYED","t":"Menu","k":"timecode.displayed","m":["Disk","Generator"]},{"id":104,"n":"TIMECODE_FRAMERATE","t":"Menu","k":"timecode.framerate","m":["23.98","24","25","29.97NDF","29.97DF","30NDF","30DF"]},{"id":105,"n":"TIMECODE_INCUSERBITS","t":"Menu","k":"timecode.incuserbits","m":["OFF","ON"]},{"id":106,"n":"TIMECODE_RUNMODE","t":"Menu","k":"timecode.runmode","m":["Free Run","Rec-Run","C-Jam All","C-Jam TC","C-Jam UB"]},{"id":107,"n":"TIMECODE_AUTOJAM","t":"Menu","k":"timecode.autojam","m":["OFF","ON"]},{"id":108,"n":"TIMECODE_READER_TC","t":"Timecode","k":"timecode.reader.tc"},{"id":109,"n":"TIMECODE_READER_UB","t":"Userbits","k":"timecode.reader.ub"},{"id":110,"n":"TIMECODE_GENERATOR_TC","t":"Timecode","k":"timecode.generator.tc"},{"id":111,"n":"TIMECODE_GENERATOR_UB","t":"Userbits","k":"timecode.generator.ub"},{"id":112,"n":"MIRROR_DRIVE","t":"Menu","k":"mirror.drive","m":["Internal DVD","Firewire #1"]},{"id":113,"n":"MIRROR_FIREWIRE_POWER","t":"Menu","k":"mirror.firewire.power","m":["OFF","ON"]},{"id":114,"n":"MIRROR_FILETYPE","t":"Menu","k":"mirror.filetype","m":["Wav Mono","Wav Poly","Wav Mono F","Wav Poly F","ZAX File"]},{"id":115,"n":"MIRROR_RESOLUTION","t":"Menu","k":"mirror.resolution","m":["16 bits","24 bits"]},{"id":116,"n":"MIRROR_SRC","t":"Menu","k":"mirror.src","m":["Off","44100","47952","48000","48048","88200","96000","96096","192000"]},{"id":117,"n":"MIRROR_MODE","t":"Menu","k":"mirror.mode","m":["OFF","ON"]},{"id":118,"n":"MIRROR_STARTSEG","t":"Number","k":"mirror.startseg","r":[0.0,999.0],"s":1},{"id":119,"n":"MIRROR_ENDSEG","t":"Number","k":"mirror.endseg","r":[0.0,999.0],"s":1},{"id":120,"n":"MIRROR_TIMESTAMP","t":"Menu","k":"mirror.timestamp","m":["Pull Up","Pull Down"]},{"id":121,"n":"MIRROR_TRACKS","t":"Number","k":"mirror.tracks","d":[32],"r":[0.0,1.0],"s":1},{"id":122,"n":"SETUP_TRANSPORT","t":"Menu","k":"setup.transport","m":["Auto-load","Normal","T.C. Chase"]},{"id":123,"n":"SETUP_GPI1_REMOTEROLL","t":"Menu","k":"setup.gpi1.remoteroll","m":["Off","Rising Edge","Falling Edge"]},{"id":124,"n":"SETUP_SERIAL_REMOTEROLL","t":"Menu","k":"setup.serial.remoteroll","m":["Off","On"]},{"id":125,"n":"SETUP_SERIAL_MODE","t":"Menu","k":"setup.serial.mode","m":["RS-422","RS-232"]},{"id":126,"n":"SETUP_MASTER_MODE","t":"Menu","k":"setup.master.mode","m":["Off","Play Switches"]},{"id":127,"n":"SCRIPT_FILE","t":"Text","k":"script.file"},{"id":128,"n":"SCRIPT_SHOW_ACTIONS","t":"Menu","k":"script.show.actions","m":["OFF","ON"]},{"id":129,"n":"SCRIPT_EDIT_ENABLE","t":"Menu","k":"script.edit.enable","m":["OFF","ON"]},{"id":130,"n":"SCRIPT_SCROLL_STEP","t":"Menu","k":"script.scroll.step","m":["1/4","1/3","1/2","3/4","1"]},{"id":131,"n":"SCRIPT_FONT","t":"Menu","k":"script.font","m":["Normal","Medium","Large"]},{"id":132,"n":"STORE_CURRENT","t":"Text","k":"store.current"},{"id":133,"n":"STORE_SEGMENT","t":"Text","k":"store.segment"},{"id":134,"n":"STORE_FOLDER","t":"Text","k":"store.folder"},{"id":135,"n":"SERIAL_PORT","t":"SerialPort","k":"serial.port"},{"id":136,"n":"CAMERA_NAME","t":"Menu","k":"camera.name","m":["A","B","C","D","E","F","G"]},{"id":137,"n":"HOME_METERS_SOURCE","t":"Menu","k":"home.meters.source","m":["TRACKS","OUT"]},{"id":138,"n":"MP3RECORD_MODE","t":"Menu","k":"mp3record.mode","m":["Nomad Follow","Manual"]},{"id":139,"n":"WIRELESSRX_CENTERFREQ","t":"Number","k":"wirelessrx.centerfreq","r":[550.0,590.0],"s":1,"u":"MHz"},{"id":140,"n":"CONTROLLER_BACKLIGHT","t":"Number","k":"controller.backlight","r":[0.0,30.0],"s":1},{"id":141,"n":"NEVERCLIP_ATTENUATION","t":"Menu","k":"neverclip.attenuation","m":["OFF","-6dB","-12dB","-18dB","-24dB"]},{"id":142,"n":"BATTERY_STATUS","t":"Base","k":"battery.status"},{"id":143,"n":"DRIVE_TIME_REMAINING","t":"Base","k":"drive.time.remaining"},{"id":144,"n":"DRIVE_TIME_ELAPSED","t":"Base","k":"drive.time.elapsed"},{"id":145,"n":"STATUS_TEXT","t":"Base","k":"status.text"},{"id":146,"n":"METERS_METER_HOLD","t":"Number","k":"meters.meter.hold","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":147,"n":"METERS_METER_DECAY","t":"Number","k":"meters.meter.decay","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":148,"n":"METERS_PEAK_HOLD","t":"Number","k":"meters.peak.hold","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":149,"n":"METERS_PEAK_DECAY","t":"Number","k":"meters.peak.decay","r":[0.01,5.0],"s":0.01,"u":"s"},{"id":150,"n":"PLAYER_CLIP","t":"Number","k":"player.clip","r":[0.0,13.0],"s":1},{"id":151,"n":"PLAYER_CLIPS","t":"Table","k":"player.clips","d":[14]},{"id":152,"n":"UI_UPDATE_PERIOD","t":"Number","k":"ui.update.period","r":[5.0,100.0],"s":1,"u":"ms"},{"id":153,"n":"INPUT_CONFIGURE","t":"Number","k":"input.configure","r":[1.0,22.0],"s":1},{"id":154,"n":"INPUT_COMPRESS_LINK","t":"Menu","k":"input.compress.link","d":[22],"m":["NONE","GROUP A","GROUP B","GROUP C"]},{"id":155,"n":"HPMIX2_PHASE","t":"Menu","k":"hpmix2.phase","m":["Normal","Invert"]},{"id":156,"n":"HPMIX2_TRACKS","t":"Menu","k":"hpmix2.tracks","d":[20],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":157,"n":"HPMIX2_OUTPUTS","t":"Menu","k":"hpmix2.outputs","d":[8],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":158,"n":"HPMIX2_RETURNS","t":"Menu","k":"hpmix2.returns","d":[2],"m":["","L","R","LR","/L","/R","/LR","L/R","/L/R"]},{"id":159,"n":"METERS_COUNT","t":"Number","k":"meters.count","r":[8.0,14.0],"s":1},{"id":160,"n":"METERS_SOURCE","t":"Number","k":"meters.source","d":[16],"r":[-1.0,22.0],"s":1},{"id":161,"n":"MP3_RECORD_FILE","t":"Table","k":"mp3.record.file"},{"id":162,"n":"MP3_RECORD_METADATA","t":"Table","k":"mp3.record.metadata"},{"id":163,"n":"FADERS_ZAXNET_ID","t":"Number","k":"faders.zaxnet.id","d":[5,16],"r":[1.0,30.0],"s":1},{"id":164,"n":"FADERS_MODE","t":"Menu","k":"faders.mode","d":[5,16],"m":["","T","Z"]},{"id":165,"n":"OUTPUT_LEVEL","t":"Menu","k":"output.level","d":[6],"m":["-35 dBu","-10 dBu","0 dBu"]}];
 const S = {}; SCHEMA.forEach(s => S[s.k] = s);
 /* Remote-only preferences: stored in this browser, never sent to the recorder. */
 const LOCAL = [
@@ -2032,7 +2032,12 @@ function onCart(m){
       if(/^(scene|take|note)\./.test(m.k)) renderTransport();
       break;
     case "nova": { cart.nova = m.nova; setCartStatus(true); cartChanged(); set("ui.soloins", [], (m.nova && m.nova.solo) || [], "remote"); set("ui.pflmap", [], (m.nova && m.nova.pfl) || [], "remote");
-      const md = (m.nova && m.nova.model) || ""; if(md && md !== novaModel){ novaModel = md; go(current); } break; }
+      const md = (m.nova && m.nova.model) || ""; if(md && md !== novaModel){ novaModel = md; go(current); break; }
+      /* Dec 9: what this Nova's firmware can do (transport, output names and levels, names to transmitters, receiver
+         frequencies); pages that show those redraw when it changes. */
+      const ff = JSON.stringify((m.nova && m.nova.feat) || {}); if(ff !== cart.featSeen){ cart.featSeen = ff; if(["routing","names","wireless","home"].includes(current)) go(current); }
+      break; }
+    case "toast": toast(String(m.text || "")); break;
     case "live": sim.live(m); break;
     case "rx": WX.feed(m); break;
     case "rxRefused": toast(m.why || "The Nova didn't take that frequency.", null, "warn"); break;
@@ -2197,12 +2202,28 @@ const routeClass = (kind, v) => !v ? "" : onOnly(kind) || v !== 1 ? " post" : " 
 const kindSources = kind => kind === "in" ? shownInputs()
   : [...Array.from({length:16}, (_, t) => SRC_TRACK + t), ...[0, 1, 2, 3].map(k => SRC_OUT + k)];
 const outSources = o => kindSources(outKind(o));
+/* Dec 9 (Zaxcom's developer notes, 5.27/5.28): what the connected Nova can do, from the cart computer; the prototype
+   shows everything. */
+function novaFeat(f){ if(typeof cart !== "undefined" && cart && cart.nova) return !!(cart.nova.feat && cart.nova.feat[f]); return !!EXAMPLE; }
 const outName = o => String((get("ui.outnames") || [])[o] || "").trim();
 const outTitle = o => outName(o) ? `OUT ${o + 1} \u00b7 ${outName(o)}` : `OUT ${o + 1}`;
-function setOutName(o, v){ const a = Array.from({length:8}, (_, k) => (get("ui.outnames") || [])[k] || ""); a[o] = String(v || "").trim().toUpperCase().slice(0, 16); set("ui.outnames", [], a, "ui"); }
+function setOutName(o, v){ const a = Array.from({length:8}, (_, k) => (get("ui.outnames") || [])[k] || ""); a[o] = cleanName(v, 20).trim(); set("ui.outnames", [], a, "ui"); }
 /* Text box for an output's remote-only name (Track Names page and the output pop-up). */
+/* Dec 9 (Zaxcom's notes, 5.28): the Nova sends each track's name (first 8 letters, upper case) to the transmitter on
+   that track, for 5 seconds. Tracks with no name are skipped. A second tap sends. */
+function txNamesBtn(){
+  if(!novaFeat("txnames")) return null;
+  let armed = 0;
+  const b = h("button", {type:"button", class:"btn small", title:"The Nova sends each track's name (first 8 letters) to the transmitter on that track. Needs the IFB module and a transmitter ID on the track.",
+    onclick:() => {
+      if(Date.now() - armed > 3000){ armed = Date.now(); b.textContent = "Tap again: send names"; setTimeout(() => { if(Date.now() - armed >= 3000) b.textContent = "Send Names to Transmitters"; }, 3100); return; }
+      armed = 0; b.textContent = "Send Names to Transmitters";
+      link.send({op:"CMD", name:"TXNAMES"}); toast("Sending the track names to the transmitters (first 8 letters; tracks with no name are skipped).");
+    }}, "Send Names to Transmitters");
+  return b;
+}
 function outNameInput(o, id){
-  const inp = h("input", {type:"text", class:"txt", id, maxlength:16, autocomplete:"off", placeholder:"Name", title:`OUT ${o + 1} (fed from ${o < 4 ? "inputs" : "tracks"})`, "aria-label":`OUT ${o + 1} name`,
+  const inp = h("input", {type:"text", class:"txt", id, maxlength:20, autocomplete:"off", placeholder:"Name", title:`OUT ${o + 1} (fed from ${o < 4 ? "inputs" : "tracks"})`, "aria-label":`OUT ${o + 1} name`,
     onchange:e => setOutName(o, e.target.value), onkeydown:e => { if(e.key === "Enter") e.target.blur(); }});
   bind("ui.outnames", [], () => { if(document.activeElement !== inp) inp.value = outName(o); });
   return inp;
@@ -2259,7 +2280,8 @@ function seed(){
   V["trackmix.names"] = ["DIALOG","WALK & TALK","CAR RIG","WILD LINES","PRESET 5","PRESET 6","PRESET 7","PRESET 8"];
   for(let p = 0; p < 8; p++){ V["trackmix.tone"][p][0] = 1; V["trackmix.tone"][p][1] = 1; }
   V["trackmix.preset"] = 1;
-  ["MIXER","BOOM OP","DIRECTOR","SCRIPT","CLIENT","CAM A","CAM B","UTILITY","PRESET 9","PRESET 10","PRESET 11","PRESET 12"].forEach((n, i) => V["hpmix.names"][i] = n);
+  ["MIXER","BOOM","DIR","SCRIPT","CLIENT","CAM A","CAM B","UTIL","PRE 9","PRE 10","PRE 11","PRE 12"].forEach((n, i) => V["hpmix.names"][i] = n);   /* Dec 9: 6 characters, Zaxcom's limit */
+  V["output.level"] = [2, 2, 1, 1, 1, 1];
   V["hpmix.enable"] = V["hpmix.enable"].map((_, i) => i < 6 ? 1 : 0);
   V["hpmix.tracks"][0][0] = 1; V["hpmix.tracks"][0][1] = 2;
   V["hpmix.tracks"][1][2] = 3; V["hpmix.returns"][1][0] = 1; V["hpmix.returns"][1][1] = 2;
@@ -3023,7 +3045,7 @@ function openNextTakeModal(focus, from){
     closeModal();
   };
   const field = (key, aria, upper) => {
-    const t = h("input", {type:"text", class:"txt", "aria-label":aria, maxlength:40, autocomplete:"off", spellcheck:"false", value:draft[key]});
+    const t = h("input", {type:"text", class:"txt", "aria-label":aria, maxlength:key === "note" ? NOTE_MAX : 40, autocomplete:"off", spellcheck:"false", value:draft[key]});
     t.addEventListener("input", () => { draft[key] = upper ? t.value.toUpperCase() : t.value; if(key === "scene"){ draft.take = takeForScene(draft.scene); take.value = draft.take; } paint(); });
     t.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); commit(); } });
     return t;
@@ -3090,9 +3112,12 @@ function bankPanel(){
    limit isn't published separately) and only the characters its on-screen keyboard offers: letters, numbers, space
    and ( ) - + # . @ _ , = ? ! $ % ^ & * { } [ ] ; ' / " < >. Anything else (accents, emoji, ~ ` | \ :) is dropped as
    you type. Names are upper case, as before. */
-const NAME_MAX = 22;
+/* Dec 9: the limits are now Zaxcom's own (developer notes, firmware 5.28): track name 16, headphone preset name 6, note
+   30, output name 20, plain ASCII. */
+const NAME_MAX = 16, NOTE_MAX = 30;
+const NAME_LIMIT = {"track.name":16, "names.preset.name":16, "hpmix.names":6, "outputmix.names":20, "ui.outnames":20};
 const NAME_KEYS = new Set(["track.name", "names.preset.name", "hpmix.names"]);
-const cleanName = v => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ()\-+#.@_,=?!$%^&*{}\[\];'\/"<>]/g, "").replace(/\s+/g, " ").replace(/^ /, "").slice(0, NAME_MAX);
+const cleanName = (v, max) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ()\-+#.@_,=?!$%^&*{}\[\];'\/"<>]/g, "").replace(/\s+/g, " ").replace(/^ /, "").slice(0, max || NAME_MAX);
 /* Names from a file: everything after "NAMES:" (if present), split on commas and new lines, "quoted, names" kept. */
 function parseNamesFile(text){
   let t = String(text || "").replace(/^\ufeff/, "");
@@ -3109,15 +3134,15 @@ function parseNamesFile(text){
   while(out.length && !out[out.length - 1]) out.pop();
   return out;
 }
-function liveClean(inp){
-  inp.addEventListener("input", () => { const pos = inp.selectionStart, before = inp.value, after = cleanName(before);
+function liveClean(inp, max){
+  inp.addEventListener("input", () => { const pos = inp.selectionStart, before = inp.value, after = cleanName(before, max);
     if(after !== before){ inp.value = after; try{ inp.setSelectionRange(Math.min(pos, after.length), Math.min(pos, after.length)); }catch(e){} } });
 }
 function textCtl(s, idx, o){
-  const isName = NAME_KEYS.has(s.k);
-  const norm = v => isName ? cleanName(v).trim() : o.keepCase ? v : v.toUpperCase();
+  const isName = NAME_KEYS.has(s.k), nmax = NAME_LIMIT[s.k] || NAME_MAX;
+  const norm = v => isName ? cleanName(v, nmax).trim() : o.keepCase ? v : v.toUpperCase();
   /* o.enterOnly: the value is only kept when Enter is pressed; leaving the field any other way puts it back. */
-  const t = h("input", {type:"text", class:"txt", id:fid(s, idx), "aria-label":o.aria || label(s), placeholder:o.ph || "", maxlength:isName ? NAME_MAX : 40, autocomplete:"off", spellcheck:"false",
+  const t = h("input", {type:"text", class:"txt", id:fid(s, idx), "aria-label":o.aria || label(s), placeholder:o.ph || "", maxlength:isName ? nmax : s.k.startsWith("note.") ? NOTE_MAX : 40, autocomplete:"off", spellcheck:"false",
     onchange:e => { if(!o.enterOnly) set(s.k, idx, norm(e.target.value)); },
     onkeydown:e => {
       if(e.key === "Enter"){ if(o.enterOnly){ set(s.k, idx, norm(t.value)); if(o.onCommit) o.onCommit(); } e.target.blur(); }
@@ -3125,7 +3150,7 @@ function textCtl(s, idx, o){
     },
     onblur:() => { if(o.enterOnly) t.value = get(s.k, idx) ?? ""; }});
   bind(s.k, idx, v => { if(document.activeElement !== t) t.value = v ?? ""; });
-  if(isName) liveClean(t);
+  if(isName) liveClean(t, nmax);
   if(o.presets) presetPress(t, name => { set(s.k, idx, norm(name)); t.value = get(s.k, idx) ?? ""; }, () => t.value);
   return t;
 }
@@ -3354,13 +3379,13 @@ const RENDER = {
     const importInto = (key, what) => list => {
       const before = Array.from({length:16}, (_, t) => get(key, [t]) || "");
       const n = Math.min(16, list.length); let cut = 0;
-      for(let t = 0; t < n; t++){ const raw = list[t].trim(); if(!raw) continue; const v = cleanName(raw).trim(); if(v !== raw.toUpperCase()) cut++; set(key, [t], v); }
+      for(let t = 0; t < n; t++){ const raw = list[t].trim(); if(!raw) continue; const v = cleanName(raw, NAME_LIMIT[key]).trim(); if(v !== raw.toUpperCase()) cut++; set(key, [t], v); }
       toast(`Named ${what} 1\u2013${n} from the file${list.length > 16 ? ` (${list.length - 16} extra names left out)` : ""}${cut ? `; ${cut} changed to fit the Nova's name rules` : ""}`,
         () => before.forEach((v, t) => set(key, [t], v)));
     };
-    /* Output names are remote-only (the Nova doesn't name outputs). */
+    /* Output names: the remote's own until Nova firmware 5.27, which keeps them in the Nova (setting 21, 20 characters). */
     const outNamesPanel = () => h("div", {class:"panel"}, h("h3", null, "Output Names"),
-      h("p", {class:"hint"}, "Only on the remote; the Nova doesn't name outputs. They show on the output meters, Routing and headphone routing."),
+      h("p", {class:"hint"}, novaFeat("outnames") ? "Kept in the Nova as well (up to 20 characters). They show on the output meters, Routing and headphone routing." : "Only on the remote (the Nova keeps output names from firmware 5.27). They show on the output meters, Routing and headphone routing."),
       h("div", {class:"namegrid on"}, Array.from({length:8}, (_, o) => {
         const inp = outNameInput(o, `f-out-name-${o}`);
         return h("div", {class:"namerow"}, h("span", {class:"mono nnum", style:"width:52px"}, `OUT ${o + 1}`), h("div", {style:"flex:1;min-width:0"}, inp));
@@ -3379,7 +3404,7 @@ const RENDER = {
     return h("div", {class:"stack"},
       h("div", {class:"panel"}, h("h3", null, "Track Names"),
         h("p", {class:"hint"}, "Names and colors for tracks 1–16. They show on the meters, the routing matrix and Record Enables."),
-        h("div", {class:"flex", style:"gap:8px;flex-wrap:wrap;align-items:center"}, importBtn("Import names", importInto("track.name", "tracks")), fmtHint()),
+        h("div", {class:"flex", style:"gap:8px;flex-wrap:wrap;align-items:center"}, importBtn("Import names", importInto("track.name", "tracks")), fmtHint(), txNamesBtn()),
         h("div", {class:"namegrid tn"}, rows)), presetNamesPanel(), outNamesPanel(), bankPanel());
   },
 
@@ -3977,13 +4002,13 @@ function dblTap(key, single, double){
   tapT = setTimeout(() => { tapKey = null; single(); }, 320);
 }
 function outTap(o, el){ dblTap("o" + o, () => { if(el.isConnected) openOutputModal(o, el); }, () => editOutNameInPlace(o, el)); }
-function editOutNameInPlace(o, el){ editInPlace(el, outName(o), v => setOutName(o, v), {max:16, label:`OUT ${o + 1} name`, ph:`OUT ${o + 1}`}); }
+function editOutNameInPlace(o, el){ editInPlace(el, outName(o), v => setOutName(o, v), {max:20, label:`OUT ${o + 1} name`, ph:`OUT ${o + 1}`}); }
 /* el is hidden and a text box takes its place (inside the layout) or, with o.overlay, floats over it. */
 function editInPlace(el, value, save, o = {}){
   const inp = h("input", {type:"text", class:"scribedit" + (o.overlay ? " overlay" : " scrib"), maxlength:o.max || NAME_MAX, autocomplete:"off", spellcheck:"false", "aria-label":o.label || "Name", placeholder:o.ph || "", value:value || ""});
-  if(o.name) liveClean(inp);
+  if(o.name) liveClean(inp, o.max);
   let done = false;
-  const finish = ok => { if(done) return; done = true; if(ok) save(o.name ? cleanName(inp.value).trim() : inp.value); inp.remove(); el.style.visibility = ""; el.hidden = false; if(!ok && el.isConnected) el.focus(); };
+  const finish = ok => { if(done) return; done = true; if(ok) save(o.name ? cleanName(inp.value, o.max).trim() : inp.value); inp.remove(); el.style.visibility = ""; el.hidden = false; if(!ok && el.isConnected) el.focus(); };
   inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); finish(true); } else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); finish(false); } });
   inp.addEventListener("blur", () => finish(true));
   if(o.overlay){ const r = el.getBoundingClientRect(); Object.assign(inp.style, {position:"fixed", left:r.left + "px", top:r.top + "px", width:r.width + "px", height:r.height + "px", zIndex:65});
@@ -4271,11 +4296,11 @@ function cartPanel(){
    hello). Used from the next Connect. Also the box's power warning. */
 function helloRow(){
   const sel = h("select", {class:"sel", id:"f-hello", onchange:e => net.send({t:"helloMode", mode:e.target.value})},
-    h("option", {value:"touch"}, "NovaTouch (shows as 0.92.03 on the Nova)"), h("option", {value:"own"}, "Nova Relay (shows as 0.6.x)"));
+    h("option", {value:"own"}, "Nova Relay (shows as its version on the Nova)"), h("option", {value:"touch"}, "NovaTouch 0.92.03"));
   /* Nov 15: the Nova Relay box's power (vcgencmd); a weak supply made the Nova's cable echo and the Nova freeze. */
   const pw = h("p", {class:"hint keep", role:"status", style:"color:var(--rec)"});
   const draw = () => {
-    if(document.activeElement !== sel) sel.value = (cart.nova && cart.nova.helloMode) || "touch";
+    if(document.activeElement !== sel) sel.value = (cart.nova && cart.nova.helloMode) || "own";
     const p = cart.nova && cart.nova.power;
     pw.textContent = !p ? "" : p.under ? "Power: the box's supply is too weak right now. The Nova's cable, the Aria and a Stream Deck can misbehave, and the Nova can freeze. Use the Pi's own supply (Pi 5: 5 V 5 A) or a stronger power bank."
       : p.since ? "Power: the box's supply ran short since it started. If the Nova froze or the link showed noise, use a stronger supply." : "";
@@ -4284,7 +4309,7 @@ function helloRow(){
   cartSubs.add(draw); draw();
   return h("div", {class:"stack", style:"gap:4px"}, pw,
     h("label", {class:"row", for:"f-hello"}, h("span", {class:"lbl"}, "Say hello as"), sel),
-    h("p", {class:"hint keep"}, "How Nova Relay introduces itself to the Nova; the Nova shows it as the computer's version. NovaTouch is the default: the Nova's NovaTouch licence covers it. As Nova Relay, the Nova gives the direct cable only its demo time. Changes take effect at the next Connect (Close port, then Connect)."));
+    h("p", {class:"hint keep"}, "How Nova Relay introduces itself to the Nova; the Nova shows it as the computer's version. Both say they're a Touch-style remote (PCnovaT), as Zaxcom's notes for developers ask, so the Nova's Nova Touch option covers either; Nova Relay sends its own version, NovaTouch 0.92.03 the old NovaTouch app's. Changes take effect at the next Connect (Close port, then Connect)."));
 }
 
 /* Trim finder (Oct 28): RX trim written to the Nova lands on a different input than its number says. The cart sends
@@ -4424,7 +4449,7 @@ function downloadSoundReport(){
 function openTakeEditor(idx, from){
   closeModal(); closePicker();
   const r = (get("metadata.history") || [])[idx]; if(!r) return;
-  const field = (lbl, id, v, ph) => { const inp = h("input", {type:"text", class:"txt", id, value:v || "", maxlength:40, autocomplete:"off", spellcheck:"false", placeholder:ph || ""});
+  const field = (lbl, id, v, ph) => { const inp = h("input", {type:"text", class:"txt", id, value:v || "", maxlength:id === "hist-note" ? NOTE_MAX : 40, autocomplete:"off", spellcheck:"false", placeholder:ph || ""});
     return [inp, h("label", {class:"row", for:id}, h("span", {class:"lbl"}, lbl), inp)]; };
   const [sc, scRow] = field("Scene", "hist-scene", r.scene), [tk, tkRow] = field("Take", "hist-take", r.take), [nt, ntRow] = field("Note", "hist-note", r.note, "Add a note");
   const presets = h("div", {class:"presets"});
@@ -4480,7 +4505,7 @@ function noteButton(k, title){
 function openNotePopup(o, from){
   closeModal(); closePicker();
   const before = viewBinds.length;
-  const input = h("input", {type:"text", class:"txt", id:"note-pop", value:o.get() || "", maxlength:40, autocomplete:"off", spellcheck:"false", "aria-label":"Note", placeholder:"Type a note"});
+  const input = h("input", {type:"text", class:"txt", id:"note-pop", value:o.get() || "", maxlength:NOTE_MAX, autocomplete:"off", spellcheck:"false", "aria-label":"Note", placeholder:"Type a note"});
   const save = () => { o.put(input.value.trim().toUpperCase()); closeModal(); };
   input.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); save(); } });
   const presets = h("div", {class:"presets"});
@@ -4573,7 +4598,7 @@ function routeByPhones(){
       h("span", {class:"hint keep"}, "Picking a preset also puts it in the headphones")),
     pickRow(items, k => k === selHp, (k, el) => dblTap("hp" + k,
       () => { selHp = k; if(hpTapListen && get("hpmix.preset") !== k + 1) set("hpmix.preset", [], k + 1); go("routing"); },
-      () => editInPlace(el, get("hpmix.names", [k]) || "", v => set("hpmix.names", [k], v), {name:true, overlay:true, label:`HP ${k + 1} name`, ph:`HP ${k + 1}`})), "p6"),
+      () => editInPlace(el, get("hpmix.names", [k]) || "", v => set("hpmix.names", [k], v), {name:true, max:6, overlay:true, label:`HP ${k + 1} name`, ph:`HP ${k + 1}`})), "p6"),
     h("div", {class:"panel hppanel"}, h("div", {class:"flex hptitle"}, title, panel.head, h("span", {style:"flex:1 1 0"}), panel.clear, listen), panel));
 }
 
@@ -4598,6 +4623,13 @@ function outGroupsEl(o){
 }
 
 /* By output: pick an output, then route its sources, with its preset and adds. */
+/* Dec 9 (Zaxcom's notes, 5.28): output level for OUT 1–6 (setting 165): −35, −10 or 0 dBu, as the Nova's level menu. */
+function outLevelRow(o){
+  if(o > 5 || !novaFeat("outlevel")) return null;
+  const btns = ["-35 dBu", "-10 dBu", "0 dBu"].map((t, i) => h("button", {type:"button", class:"seg-b", onclick:() => set("output.level", [o], i)}, t.replace("-", "\u2212")));
+  bind("output.level", [o], v => btns.forEach((b, i) => b.setAttribute("aria-pressed", String(v === i))));
+  return h("div", {class:"flex", style:"gap:10px;align-items:center"}, h("span", {class:"lbl"}, "Level"), h("div", {class:"seg", role:"group", "aria-label":`OUT ${o + 1} level`}, btns));
+}
 function routeByOutput(){
   const o = selOut, kind = outKind(o), srcs = outSources(o);
   const outs = Array.from({length:8}, (_, k) => ({id:k, num:`OUT ${k + 1}`, paint:(sw, nm, sum) => {
@@ -4609,6 +4641,7 @@ function routeByOutput(){
     pickRow(outs, k => k === o, k => { selOut = k; go("routing"); }, "p8"),
     h("div", {class:"panel"},
       h("div", {class:"flex", style:"justify-content:space-between"}, (() => { const t = h("h3"); bind("ui.outnames", [], () => t.textContent = outTitle(o)); return t; })(), meter.val), meter.el,
+      outLevelRow(o),
       h("div", {class:"flex", style:"justify-content:space-between"},
         h("span", {class:"lbl"}, kind === "in" ? "Inputs · tap for pre-fade, again for post-fade, again to remove" : "Tracks and OUT 1–4 · tap to route, again to remove"),
         h("div", {class:"flex"}, h("span", {class:"lbl"}, "Preset"), presetSelect(o),
@@ -4766,7 +4799,7 @@ function seedSetups(){
   if(old["track.name"]){ old["track.name"][2] = "BOOM 2"; old["track.name"][9] = "PLANT 2"; }
   if(old["record.tracks"]){ old["record.tracks"][3] = 0; old["record.tracks"][10] = 1; }
   const m = old["trackmix.matrix"]; if(m && m[p] && m[p][10]){ m[p][10][1] = 1; }
-  if(old["hpmix.names"] && old["hpmix.names"].length > 1) old["hpmix.names"][1] = "DIRECTOR";
+  if(old["hpmix.names"] && old["hpmix.names"].length > 1) old["hpmix.names"][1] = "DIR";
   if(old["ui.outnames"]) old["ui.outnames"][2] = "IFB 2";
   const d = (h, back) => new Date(Date.now() - back * 864e5 - h * 36e5).toISOString();
   V["ui.setups"] = [{name:"DAY 3 · INT KITCHEN", at:d(2, 0), data:now}, {name:"DAY 2 · EXT PORCH", at:d(5, 1), data:old}];
@@ -5458,6 +5491,8 @@ function helpDeckPanels(){
   const ROWS = [
     ["REC", () => "/api/rec"],
     ["STOP", () => "/api/stop"],
+    ["PLAY (Nova 5.27+)", () => "/api/play"],
+    ["Names to transmitters (Nova 5.28+)", () => "/api/txnames"],
     ["Tone on/off", () => "/api/tone"],
     ["Tone on", () => "/api/tone/on"],
     ["Tone off", () => "/api/tone/off"],
@@ -6216,7 +6251,7 @@ const WX = (() => {
       return `<i>now <b>${c.off ? "—" : c.rf + "%"}</b></i> · <i>low <b class="${t.low != null && t.low < 45 ? "w" : ""}">${t.low == null ? "—" : t.low + "%"}</b></i><em> · </em><i class="xd"><b class="${t.drops ? "r" : ""}">${t.drops}</b> drop${t.drops === 1 ? "" : "s"}</i>`; };
     const rfHTML2 = (c, big) => `<span class="xr${big ? "" : " s"}"><span>${[1,2,3,4,5].map(k => `<i class="${!c.off && c.rf >= k * 18 ? "on" : ""}" style="height:${20 * k}%"></i>`).join("")}</span><b>${c.off ? (c.lost ? "NO RF" : "—") : (big ? "RF " : "") + c.rf + "%"}</b></span>`;
     const scaleHTML = `<div class="xsc"><span>-40</span><span>-30</span><span>-20</span><span>-10</span><span>0</span></div>`;
-    const fqHTML = c => `<button type="button" class="fq" data-fi="${c.i}" aria-label="Frequency ${c.freq} MHz${dev === "nova" ? "" : ", change"}">${c.freq}</button>`;
+    const fqHTML = c => `<button type="button" class="fq" data-fi="${c.i}" aria-label="Frequency ${c.freq} MHz${dev === "nova" && !novaFeat("mrxfreq") ? "" : ", change"}">${c.freq}</button>`;
     function bigHTML(c){
       const zt = ztOf(c), r = c.i >> 1;
       return `<div class="xs"><span class="xtx">TX ${c.tx}</span><span class="nm">${nmTxt(c)}</span>${recPill(c)}</div>
@@ -6293,7 +6328,7 @@ const WX = (() => {
     }
     /* Dec 3: a receiver report came in (WX.feed): repaint what changed */
     function refresh(){
-      root.classList.toggle("ro", dev === "nova");
+      root.classList.toggle("ro", dev === "nova"); root.classList.toggle("fro", dev === "nova" && !novaFeat("mrxfreq"));
       if(devSel.value !== dev || root.classList.contains("waiting") !== !!DEVS[dev].wait) setDev(dev); else layout();
       tiles.forEach((el, i) => paintTile(el, CH[i]));
       if(detail) renderDetail();
@@ -6309,7 +6344,7 @@ const WX = (() => {
       devSel.value = dev; paintRxPill();
       /* Nov 21 (Ferris): with only a Nova connected the page waits for an RX-8 or RX-12; a Nova's own receivers (if
          that comes) need no header, as the Nova's connection already shows at the top */
-      root.classList.toggle("waiting", !!DEVS[dev].wait); root.classList.toggle("ro", dev === "nova");   /* Dec 3: the Nova's receivers' modes are set on the Nova */
+      root.classList.toggle("waiting", !!DEVS[dev].wait); root.classList.toggle("ro", dev === "nova"); root.classList.toggle("fro", dev === "nova" && !novaFeat("mrxfreq"));   /* Dec 3: the Nova's receivers' modes are set on the Nova */
       paintCount();
       q(".wx-mods").hidden = !!DEVS[dev].fixed; q(".wx-sw").hidden = dev !== "rx12"; renderDetail(); out.textContent = mods; q(".m").disabled = mods <= 1; q(".p").disabled = mods >= 12;
       if(sel >= count) select(count - 1);
@@ -6337,7 +6372,7 @@ const WX = (() => {
     function openFreq(i, from){
       closeFreq(); const c = CH[i];
       /* Dec 4 (Ferris: a frequency change from a computer is reported to freeze a Nova on 5.26): read only for the Nova's receivers */
-      if(dev === "nova"){ toast("Change the Nova's receiver frequencies on the Nova itself for now."); return; }
+      if(dev === "nova" && !novaFeat("mrxfreq")){ toast("Changing the Nova's receiver frequencies from here needs Nova firmware 5.28 or later; change them on the Nova itself."); return; }   /* Dec 9: allowed again from 5.28 (Ferris) */
       fpop = document.createElement("div"); fpop.className = "wx-fp"; fpop.setAttribute("role", "dialog"); fpop.setAttribute("aria-label", `Frequency for ${c.label}`);
       fpop.innerHTML = `<div class="fh"><b>${c.label}</b><span>${esc(c.off ? "No transmitter" : c.name)}</span></div>
         <div class="fr"><button type="button" class="fdn" aria-label="Down 0.1 MHz">−</button><input type="text" inputmode="decimal" aria-label="Frequency in MHz" value="${c.freq}"><button type="button" class="fup" aria-label="Up 0.1 MHz">+</button><span class="u">MHz</span></div>

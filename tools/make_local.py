@@ -148,7 +148,12 @@ function onCart(m){
       if(/^(scene|take|note)\\./.test(m.k)) renderTransport();
       break;
     case "nova": { cart.nova = m.nova; setCartStatus(true); cartChanged(); set("ui.soloins", [], (m.nova && m.nova.solo) || [], "remote"); set("ui.pflmap", [], (m.nova && m.nova.pfl) || [], "remote");
-      const md = (m.nova && m.nova.model) || ""; if(md && md !== novaModel){ novaModel = md; go(current); } break; }
+      const md = (m.nova && m.nova.model) || ""; if(md && md !== novaModel){ novaModel = md; go(current); break; }
+      /* Dec 9: what this Nova's firmware can do (transport, output names and levels, names to transmitters, receiver
+         frequencies); pages that show those redraw when it changes. */
+      const ff = JSON.stringify((m.nova && m.nova.feat) || {}); if(ff !== cart.featSeen){ cart.featSeen = ff; if(["routing","names","wireless","home"].includes(current)) go(current); }
+      break; }
+    case "toast": toast(String(m.text || "")); break;
     case "live": sim.live(m); break;
     case "rx": WX.feed(m); break;
     case "rxRefused": toast(m.why || "The Nova didn't take that frequency.", null, "warn"); break;
@@ -364,11 +369,11 @@ rep('function presetPicker(', '''function cartPanel(){
    hello). Used from the next Connect. Also the box's power warning. */
 function helloRow(){
   const sel = h("select", {class:"sel", id:"f-hello", onchange:e => net.send({t:"helloMode", mode:e.target.value})},
-    h("option", {value:"touch"}, "NovaTouch (shows as 0.92.03 on the Nova)"), h("option", {value:"own"}, "Nova Relay (shows as 0.6.x)"));
+    h("option", {value:"own"}, "Nova Relay (shows as its version on the Nova)"), h("option", {value:"touch"}, "NovaTouch 0.92.03"));
   /* Nov 15: the Nova Relay box's power (vcgencmd); a weak supply made the Nova's cable echo and the Nova freeze. */
   const pw = h("p", {class:"hint keep", role:"status", style:"color:var(--rec)"});
   const draw = () => {
-    if(document.activeElement !== sel) sel.value = (cart.nova && cart.nova.helloMode) || "touch";
+    if(document.activeElement !== sel) sel.value = (cart.nova && cart.nova.helloMode) || "own";
     const p = cart.nova && cart.nova.power;
     pw.textContent = !p ? "" : p.under ? "Power: the box's supply is too weak right now. The Nova's cable, the Aria and a Stream Deck can misbehave, and the Nova can freeze. Use the Pi's own supply (Pi 5: 5 V 5 A) or a stronger power bank."
       : p.since ? "Power: the box's supply ran short since it started. If the Nova froze or the link showed noise, use a stronger supply." : "";
@@ -377,7 +382,7 @@ function helloRow(){
   cartSubs.add(draw); draw();
   return h("div", {class:"stack", style:"gap:4px"}, pw,
     h("label", {class:"row", for:"f-hello"}, h("span", {class:"lbl"}, "Say hello as"), sel),
-    h("p", {class:"hint keep"}, "How Nova Relay introduces itself to the Nova; the Nova shows it as the computer's version. NovaTouch is the default: the Nova's NovaTouch licence covers it. As Nova Relay, the Nova gives the direct cable only its demo time. Changes take effect at the next Connect (Close port, then Connect)."));
+    h("p", {class:"hint keep"}, "How Nova Relay introduces itself to the Nova; the Nova shows it as the computer's version. Both say they're a Touch-style remote (PCnovaT), as Zaxcom's notes for developers ask, so the Nova's Nova Touch option covers either; Nova Relay sends its own version, NovaTouch 0.92.03 the old NovaTouch app's. Changes take effect at the next Connect (Close port, then Connect)."));
 }
 
 /* Trim finder (Oct 28): RX trim written to the Nova lands on a different input than its number says. The cart sends

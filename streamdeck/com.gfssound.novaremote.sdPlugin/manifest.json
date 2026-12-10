@@ -4,7 +4,7 @@
   "Description": "Keys for Nova Relay (Zaxcom Nova, through the Aria-8 or direct): transport, Slate and Com, logging (scene, take, notes), arming and arm sets, PFL, headphones, routing, input pages, jams, meters, receivers, drive/battery/mirror status, trim and headphone dials. Keys light up with the recorder's state.",
   "Author": "GFS Sound",
   "UUID": "com.gfssound.novaremote",
-  "Version": "1.5.3.0",
+  "Version": "1.5.4.0",
   "Icon": "imgs/plugin",
   "Category": "Nova Relay",
   "CategoryIcon": "imgs/category",
@@ -82,7 +82,7 @@
       "UUID": "com.gfssound.novaremote.scream",
       "Name": "Scream trim",
       "Icon": "imgs/actions/scream",
-      "Tooltip": "Panic button for loud screams: drops the transmitters chosen in Nova Relay (Setup › Scream trim) to the scream ZNet trim; tap again to put them back. Amber while on.",
+      "Tooltip": "Panic button for loud screams: drops the transmitters chosen in Nova Relay (Setup \u203a Scream trim) to the scream ZNet trim; tap again to put them back. Amber while on.",
       "Controllers": [
         "Keypad"
       ],
@@ -90,6 +90,22 @@
       "States": [
         {
           "Image": "imgs/keys/scream",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.gfssound.novaremote.txnames",
+      "Name": "Names to Transmitters",
+      "Icon": "imgs/actions/txnames",
+      "Tooltip": "Hold to send the track names to the transmitters (first 8 letters; Nova firmware 5.28 or later).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/keys/txnames",
           "ShowTitle": false
         }
       ]
@@ -115,7 +131,7 @@
       "UUID": "com.gfssound.novaremote.com",
       "Name": "Com mic",
       "Icon": "imgs/actions/com",
-      "Tooltip": "The com mic, like holding the Aria's Com button (learn it once in Nova Relay › Setup › Stream Deck).",
+      "Tooltip": "The com mic, like holding the Aria's Com button (learn it once in Nova Relay \u203a Setup \u203a Stream Deck).",
       "Controllers": [
         "Keypad"
       ],
@@ -148,7 +164,7 @@
       "UUID": "com.gfssound.novaremote.arm",
       "Name": "Arm track",
       "Icon": "imgs/actions/arm",
-      "Tooltip": "Arm or disarm a track (or all tracks). Shows the track's name; red when armed. New Arm keys take the next free track, so a folder fills up 1, 2, 3…",
+      "Tooltip": "Arm or disarm a track (or all tracks). Shows the track's name; red when armed. New Arm keys take the next free track, so a folder fills up 1, 2, 3\u2026",
       "Controllers": [
         "Keypad"
       ],
@@ -260,7 +276,7 @@
       "UUID": "com.gfssound.novaremote.scene",
       "Name": "Next scene",
       "Icon": "imgs/actions/scene",
-      "Tooltip": "Next scene number (075A → 076) or next letter (075 → 075A); a new scene starts at take 1. Shows the scene it will set.",
+      "Tooltip": "Next scene number (075A \u2192 076) or next letter (075 \u2192 075A); a new scene starts at take 1. Shows the scene it will set.",
       "Controllers": [
         "Keypad"
       ],
@@ -274,7 +290,7 @@
     },
     {
       "UUID": "com.gfssound.novaremote.take",
-      "Name": "Take +1 / −1",
+      "Name": "Take +1 / \u22121",
       "Icon": "imgs/actions/take",
       "Tooltip": "Moves the next take up or down by one. Shows the next take.",
       "Controllers": [
@@ -388,7 +404,7 @@
       "UUID": "com.gfssound.novaremote.route",
       "Name": "Route",
       "Icon": "imgs/actions/route",
-      "Tooltip": "Puts Tone, Slate, Com 1, Com 2, a track (OUT 5–8) or an input (OUT 1–4) on an output, or takes it off. Teal while routed.",
+      "Tooltip": "Puts Tone, Slate, Com 1, Com 2, a track (OUT 5\u20138) or an input (OUT 1\u20134) on an output, or takes it off. Teal while routed.",
       "Controllers": [
         "Keypad"
       ],
@@ -420,7 +436,7 @@
       "UUID": "com.gfssound.novaremote.trimdial",
       "Name": "Trim (dial)",
       "Icon": "imgs/actions/trimdial",
-      "Tooltip": "Turn to trim an input 1 dB per click, or a transmitter’s ZNet trim (gain) 1 step per click. The strip shows the input, its track and the value.",
+      "Tooltip": "Turn to trim an input 1 dB per click, or a transmitter\u2019s ZNet trim (gain) 1 step per click. The strip shows the input, its track and the value.",
       "Controllers": [
         "Encoder"
       ],
@@ -434,7 +450,7 @@
       "Encoder": {
         "layout": "$B1",
         "TriggerDescription": {
-          "Rotate": "Trim ±1 dB"
+          "Rotate": "Trim \u00b11 dB"
         }
       }
     },

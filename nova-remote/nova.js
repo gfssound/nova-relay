@@ -13,7 +13,7 @@
 const SYNC = 0xAA;
 const CMD = { METERS_A: 0x10, TRACK_METERS: 0x11, OUT_METERS: 0x12, TIMECODE: 0x16, TICK: 0x18,
   HELLO: 0x20, ENCODER: 0x21, FADER: 0x22, TRIM: 0x23, OUTKNOB: 0x24, BUTTON: 0x25,
-  STATUS: 0x50, SCREEN: 0x52, SETTING: 0x55, ACTION: 0x57, EVENT: 0x58, SOLOPFL: 0x75 };
+  STATUS: 0x50, SCREEN: 0x52, REQUEST: 0x54, SETTING: 0x55, ACTION: 0x57, EVENT: 0x58, SOLOPFL: 0x75 };
 /* ACTION (0x57): NovaTouch sends a plain name with no value, e.g. "jam.tc", "jam.ub", "jam.date", "jam.time" (capture Nov 1). */
 
 function frame(cmd, data) {

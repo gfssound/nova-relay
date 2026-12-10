@@ -75,6 +75,12 @@ const DRAW = {
     return renderKey({ top: "SCREAM", big: sc.rx.length ? "\u2193 " + sc.level : "SET UP", bigMax: 34, bigColor: sc.rx.length ? C.fg : C.dim,
       bottom: k.msg || (sc.rx.length ? sc.rx.map(r => "RX" + r).join(" ") : "in Nova Relay"), bottomColor: C.dim });
   },
+  /* Dec 9 (Zaxcom's notes, 5.28): the Nova sends each track's name (first 8 letters) to the transmitter on that track. */
+  txnames(st, k) {
+    if (!st) return renderKey({ top: "NAMES", big: "\u2192 PACKS", bigColor: C.dim, bigMax: 30, bottom: offline(k) });
+    const ok = !st.feat || st.feat.txnames;
+    return renderKey({ top: "NAMES", big: "\u2192 PACKS", bigMax: 30, bigColor: ok ? C.fg : C.dim, bottom: k.msg || (ok ? "hold to send" : "Nova 5.28 needed"), bottomColor: k.msg ? C.fg : C.dim, progress: k.progress });
+  },
   tone(st, k) {
     if (!st) return renderKey({ big: "TONE", bigColor: C.dim, bottom: offline(k) });
     const on = !!st.tone;
@@ -488,7 +494,7 @@ async function call(ctx, p, okMsg) {
     if (j.ok === false) {
       send("showAlert", ctx);
       const e = j.error || "";
-      flash(ctx, /Jams are locked/i.test(e) ? "Not while rolling" : /page button/i.test(e) ? "Press it on the Aria" : /preset is empty/i.test(e) ? "Empty preset" : /next scene/i.test(e) ? "Type the scene" : /locked/i.test(e) ? "Locked: recording" : /set from Nova Relay yet/i.test(e) ? "Set it once" : /already down/i.test(e) ? "Already down" : /Listen only/i.test(e) ? "Listen only" : /fader/i.test(e) ? "Press fader's page" : /No Nova/i.test(e) ? "No Nova" : /learned/i.test(e) ? "Learn in Setup" : /setup/i.test(e) ? "Open Nova Relay" : "Not done", 2500);
+      flash(ctx, /Jams are locked/i.test(e) ? "Not while rolling" : /page button/i.test(e) ? "Press it on the Aria" : /preset is empty/i.test(e) ? "Empty preset" : /next scene/i.test(e) ? "Type the scene" : /locked/i.test(e) ? "Locked: recording" : /set from Nova Relay yet/i.test(e) ? "Set it once" : /already down/i.test(e) ? "Already down" : /Listen only/i.test(e) ? "Listen only" : /fader/i.test(e) ? "Press fader's page" : /No Nova/i.test(e) ? "No Nova" : /firmware 5\.2\d/i.test(e) ? "Nova too old" : /learned/i.test(e) ? "Learn in Setup" : /setup/i.test(e) ? "Open Nova Relay" : "Not done", 2500);
     } else if (okMsg) flash(ctx, okMsg, 1000);
     if (j.ok !== undefined && j.state) { status = j; reach = "ok"; drawAll(); }
   } catch (e) { send("showAlert", ctx); flash(ctx, "No remote", 2000); }
@@ -525,6 +531,9 @@ function keyDown(ctx) {
       if (mode === "always" || (mode === "recording" && status.recording)) return startHold(ctx, HOLD_STOP, () => call(ctx, "/api/stop"));
       return call(ctx, "/api/stop");
     }
+    case "txnames":
+      if (status.feat && !status.feat.txnames) { send("showAlert", ctx); flash(ctx, "Nova 5.28 needed", 2500); return; }
+      return startHold(ctx, HOLD_TONE, () => call(ctx, "/api/txnames", "Sent"));
     case "scream":
       if (!(status.scream && status.scream.rx && status.scream.rx.length)) { send("showAlert", ctx); flash(ctx, "Choose RX in Setup", 2500); return; }
       return call(ctx, "/api/scream");

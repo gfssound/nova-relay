@@ -408,7 +408,10 @@ async function openSerial(p, baud, parity) {
    The Nova answers with its whole setup and then streams meters, timecode and take changes for as long
    as the hellos continue. Setting changes made on any device are sent to the Nova in the same format
    NovaTouch uses. Record and stop stay on the Aria and the Nova; the remote shows their state. */
-const HELLO_OWN = `PCnovaRemote-${VERSION}#01.01`;
+/* Dec 9: Zaxcom's developer notes (5.28): the hello is "PCnova" + "T" (a Touch-style client) + the app's own version +
+   "#01.01", e.g. PCnovaT-0.94.0#01.01. So Nova Relay's own hello is PCnovaT-<its version>; the old PCnovaRemote-… put an
+   "R" where the Nova expects the client type. */
+const HELLO_OWN = `PCnovaT-${VERSION}#01.01`;
 const HELLO_COMPAT = "PCnovaT-0.92.03#01.01";
 /* Nov 14 (Ferris: "every new version brings back the demo mode even if I enter the unlock code"): a client's hello is
    "PC" + "nova" + ONE LETTER for the kind of client + "-" + version (Zaxcom's slave.lua): T = tablet/PC remote (NovaTouch,
@@ -436,7 +439,7 @@ function saveHistoryEdits() { try { fs.writeFileSync(HIST_EDITS_FILE, JSON.strin
 /* Nov 15: which hello a session starts with: "touch" (PCnovaT-0.92.03, the default: the Nova's Touch licence covers it) or
    "own" (PCnovaRemote-…, gets the Nova's demo limit on the direct cable). The afternoon's freezes were the Pi's power
    supply, not the hello (Ferris, 22:29: on a better supply it connects; with our own hello "Demo mode still appears"). */
-let helloMode = "touch", helloChosen = false;
+let helloMode = "own", helloChosen = false;   /* Dec 9: Relay's own PCnovaT-<version> unless someone chose NovaTouch's */
 let savedHello = null, savedPort = null, savedModel = "", savedPages = {}, savedConf = {}, savedButtons = {};
 /* Nov 13 (Ferris: PFL showing on the wrong track and flipping): two inputs could both claim one Aria page button (the
    old one was never forgotten when another input was learned onto that fader). Any button claimed twice in a saved
@@ -447,7 +450,7 @@ function dedupePages(p) {
   for (const [b, cs] of Object.entries(by)) { if (cs.length === 1) out[cs[0]] = +b; else dropped += cs.length; }
   return { pages: out, dropped };
 }
-try { const j = JSON.parse(fs.readFileSync(HELLO_FILE, "utf8")); savedHello = j.hello || null; savedPort = j.port || null; savedModel = j.model || ""; savedPages = j.pages || {}; { const d = dedupePages(savedPages); if (d.dropped) { savedPages = d.pages; console.log(`Forgot ${d.dropped} Aria page buttons that two inputs both claimed; press those page buttons on the Aria once to learn them again.`); } } savedButtons = j.buttons || {}; savedConf = j.conf || {}; if (j.helloMode === "touch" || (j.helloMode === "own" && j.helloChosen)) { helloMode = j.helloMode; helloChosen = !!j.helloChosen; } } catch (_) { }   /* 0.6.3 saved "own" without anyone choosing it */
+try { const j = JSON.parse(fs.readFileSync(HELLO_FILE, "utf8")); savedHello = j.hello || null; savedPort = j.port || null; savedModel = j.model || ""; savedPages = j.pages || {}; { const d = dedupePages(savedPages); if (d.dropped) { savedPages = d.pages; console.log(`Forgot ${d.dropped} Aria page buttons that two inputs both claimed; press those page buttons on the Aria once to learn them again.`); } } savedButtons = j.buttons || {}; savedConf = j.conf || {}; if (j.helloChosen && (j.helloMode === "touch" || j.helloMode === "own")) { helloMode = j.helloMode; helloChosen = true; } } catch (_) { }   /* 0.6.3 saved "own" without anyone choosing it */
 const IN_NAMES = ["Analog 1", "Analog 2", "Analog 3", "Analog 4", "Return 1", "Return 2",
   ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `AES ${n}`), ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `RX ${n}`)];
 const inName = i => IN_NAMES[i] || `input ${i + 1}`;
@@ -456,6 +459,8 @@ const saveLink = () => fs.writeFile(HELLO_FILE, JSON.stringify({ helloMode, hell
    this setting itself in this format, and NovaTouch sends other settings of the same shape. Everything else
    stays on the remote until its format is confirmed. */
 const SEND = new Map([
+  /* Dec 9, from Zaxcom's developer notes: output names (5.27) and output levels (5.28) */
+  ["outputmix.names", "zaxcom"], ["output.level", "zaxcom"],
   ["record.tracks", "seen"], ["tone.enable", "seen"], ["track.name", "seen"], ["trackmix.matrix", "seen"],
   ["outputmix.slate", "seen"], ["outputmix.com1", "seen"], ["hpmix.tracks", "seen"],
   /* from Nova Tap capture 5 (Oct 25, 17:58–18:01): routing pre/post, outputs, input settings, headphone presets */
@@ -482,8 +487,16 @@ const RX_SKIP = new Set(["track.color", "input.color", "names.character.color", 
 const PLUS_ONE = new Set(["trackmix.preset", "hpmix.preset", "outputmix.preset", "input.channel", "input.configure"]);
 /* Kept on the remote without a note: input names follow track names, and colors are the remote's own. */
 const QUIET = new Set(["input.name", "input.color", "track.color"]);
-const NAME_KEYS = new Set(["track.name", "names.preset.name", "hpmix.names"]);
-const cleanName = v => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ()\-+#.@_,=?!$%^&*{}\[\];'\/"<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 22);
+/* Dec 9: Zaxcom's developer notes (firmware 5.28): "Keep to plain ASCII and these limits: headphone preset name 6, track
+   name 16, note 30, transmitter name 8, output name 20." (Relay allowed 22 from Nov 3, after the Nomad manual.) */
+const NAME_MAX = { "track.name": 16, "names.preset.name": 16, "hpmix.names": 6, "outputmix.names": 20 };
+const NAME_KEYS = new Set(Object.keys(NAME_MAX));
+const cleanName = (v, k) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ()\-+#.@_,=?!$%^&*{}\[\];'\/"<>]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX[k] || 16);
+const NOTE_MAX = 30;
+const FEATURE_FW = { mrx: 526, transport: 527, outnames: 527, outlevel: 528, txnames: 528, mrxfreq: 528 };
+const CAP_NAMES = new Set(["transport", "outnames", "outlevel", "txnames", "mrx", "outmeters8"]);   /* the words caps? answers with */
+/* Other text for the Nova (scene, take, notes): printable ASCII only (accents become plain letters). */
+const asciiText = (v, max) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "").slice(0, max || 40);
 const SIM_ACTIVITY = [2,2,0,0, 0,0, 0,0,0,0,0,0,0,0, 1,1,1,1,0,0,1,1];  /* simulator: 2 = boom/plant, 1 = lav, 0 = idle */
 /* Timecode jams (capture Nov 1, NovaTouch's Jam buttons): CMD 57 with the name only.
    jam.tc took the generator to 00:00:00:00 with nothing on the reader; jam.date put the date in the user bits;
@@ -522,6 +535,13 @@ function fillArr(a, fill) { for (let i = 0; i < a.length; i++) { if (Array.isArr
 const idxText = idx => idx.length ? "[" + idx.map(i => i + 1).join(",") + "]" : "";
 
 const nova = {
+  /* Dec 9 (Zaxcom's developer notes, 5.28): what this Nova can do. caps? (5.28+) answers with a list; before that the
+     firmware number decides. */
+  caps: null,
+  has(f) { if (this.caps && CAP_NAMES.has(f)) return this.caps.has(f); return (this.fw || 0) >= (FEATURE_FW[f] || 9999); },
+  feat() { return Object.fromEntries(Object.keys(FEATURE_FW).map(f => [f, this.connected && this.has(f)])); },
+  /* cEvent strings (0x57) from Zaxcom's notes go out null-terminated. */
+  event(text, log) { return this.write(NOVA.CMD.ACTION, Buffer.from(text + "\0", "latin1"), log || `\u2192 Nova  ${text}`); },
   active: false, connected: false, lastRx: 0, lastHello: 0, helloText: HELLO_OWN, helloSince: 0, triedOther: false, pauseUntil: 0,
   state: "STOPPED", elapsed: 0, drive: 0, volts: 0, recStartFrames: 0, lastTake: null, rollSerial: null,
   trk: Array(16).fill(-120), out: Array(8).fill(-120), inp: Array(22).fill(-120),
@@ -556,7 +576,11 @@ const nova = {
     if (this.connected) logAll("ev", "Nova link closed. Back to the simulated recorder.");
     this.setConnected(false);
   },
-  reload() { if (!this.active) return; this.pauseUntil = performance.now() + 5000; this.setIds = new Set(); this.setsCheckAt = null; this.unload(); logAll("ev", "Nova link: reloading the Nova's setup (pausing 5 seconds so it sends everything again)…"); },
+  reload() {
+    if (!this.active) return;
+    /* Dec 9 (Zaxcom's notes): from 5.24 an empty cRequest makes the Nova send every setting again, with no need to go quiet. */
+    if (this.connected && this.fw >= 524 && !this.listenOnly) { this.setIds = new Set(); this.setsCheckAt = null; this.unload(); this.write(NOVA.CMD.REQUEST, Buffer.alloc(0), "\u2192 Nova  cRequest (empty: send every setting again)"); logAll("ev", "Nova link: asking the Nova to send its setup again (firmware 5.24 or later)\u2026"); return; }
+    this.pauseUntil = performance.now() + 5000; this.setIds = new Set(); this.setsCheckAt = null; this.unload(); logAll("ev", "Nova link: reloading the Nova's setup (pausing 5 seconds so it sends everything again)…"); },
   sendHello() { this.write(NOVA.CMD.HELLO, Buffer.from(this.helloText, "latin1")); this.lastHello = performance.now(); },
   /* Listen only (Nov 1, for tapping a Nova plugged straight into the computer): nothing at all is written to the
      port, not even the hello, so the capture shows only what the Nova sends by itself. */
@@ -641,7 +665,7 @@ const nova = {
     broadcast({ t: "nova", nova: this.status() });
     sendLive(true);
   },
-  status() { return { fw: this.fw || null, power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
+  status() { return { fw: this.fw || null, feat: this.feat(), caps: this.caps ? [...this.caps] : null, power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
     loading: (this.connected || this.loadPct != null) && this.active && !this.loaded && !this.listenOnly, loadPct: this.loadPct, model: this.model || savedModel, aria: this.aria, hello: this.helloText, conf: savedConf, solo: [...this.solo], pfl: this.pflMap(), held: { ...this.held }, buttons: { slate: true, com: savedButtons.com != null }, learning: this.learning ? this.learning.what : null }; },
   alive() { this.lastRx = performance.now(); this.noiseBytes = 0; if (!this.connected && this.active) this.setConnected(true); },
   /* LOADING (Nov 18, Ferris on a job, Pi on the direct cable: "Remote should always read current Nova settings first
@@ -661,6 +685,7 @@ const nova = {
     if (this.loaded) return;
     if (!this.connected) { this.loadedEarly = how || true; return; }   /* the settings came before the meters: done when they start */
     this.loaded = true; clearTimeout(this._loadT);
+    if (this.fw >= 528 && !this.caps && !this.listenOnly) setTimeout(() => { if (this.connected && !this.caps) this.event("caps?", "\u2192 Nova  caps?  (what this firmware supports)"); }, 300);
     setTimeout(() => { try { sinceLastSession(); } catch (e) { console.error("since last session:", e); } }, 50);
     logAll("ev", `Nova link: the Nova's settings are read (${this.setIds ? this.setIds.size : 0} settings${how ? ", " + how : ""}). Nothing was sent to it but hellos${this.sentEarly ? ` and ${this.sentEarly} button press${this.sentEarly === 1 ? "" : "es"} from a device` : ""}. Changes go to the Nova from now on.`);
     broadcast({ t: "nova", nova: this.status() });
@@ -753,7 +778,7 @@ const nova = {
            numbered (5.24+ converts them itself) and whether the Nova forwards its receivers (5.26+). */
         const fv = nm && /v(\d+)\.(\d+)/.exec(nm[0]), fw = fv ? +fv[1] * 100 + +fv[2] : 0;
         if (fw && fw !== this.fw) {
-          this.fw = fw; changed = true;
+          this.fw = fw; this.caps = null; changed = true;
           logAll("ev", `Nova firmware ${fv[1]}.${fv[2]}: AES and RX input changes ${fw >= 524 ? "use the Nova's own input numbers" : "go in the 5.18–5.23 numbering"}; ${fw >= 526 ? "its own receivers (RX 1–8) can show on the Wireless page" : "its own receivers need firmware 5.26 or later"}.`);
         }
         if (ar && ar[0] !== this.aria) { this.aria = ar[0]; changed = true; }
@@ -794,6 +819,12 @@ const nova = {
           if (cur[rx] !== mhz) { cur[rx] = mhz; setV("ui.rxfreq", [], cur); logAll("rx", `Nova: RX ${rx + 1} frequency ${mhz} MHz`); }
         }
         break;
+      case NOVA.CMD.ACTION: {   /* Dec 9: the Nova's cEvent answers, e.g. "caps:transport,outnames,outlevel,txnames,mrx" */
+        const t = d.toString("latin1").replace(/\0[\s\S]*$/, "");
+        if (/^caps:/.test(t)) { this.caps = new Set(t.slice(5).split(",").map(x => x.trim()).filter(Boolean)); logAll("rx", `Nova: it supports ${[...this.caps].join(", ") || "nothing extra"}`); broadcast({ t: "nova", nova: this.status() }); }
+        else if (!this.cmdSeen["ev:" + t]) { this.cmdSeen["ev:" + t] = true; logAll("rx", `Nova: event "${t}"`); }
+        break;
+      }
       case NOVA.CMD.EVENT: { const t = d.toString("latin1"); if (/record/.test(t)) this.setState("RECORDING"); else if (/stop/.test(t)) this.setState("STOPPED"); break; }
       /* Settings also flow between the Aria and the Nova with no computer attached, so they don't prove the
          Nova heard our hello; meters and timecode only stream once it has. */
@@ -828,6 +859,19 @@ const nova = {
     }
     return v;
   },
+  /* Dec 9 (Zaxcom's notes, 5.27): output names are setting 21, a list of 8 (20 characters, factory "Out 1"…"Out 8"),
+     saved in the Nova. Its own names show on the remote; a factory name leaves the remote's own name for that output. */
+  outNamesIn(dec) {
+    const cur = Array.isArray(V["outputmix.names"]) && V["outputmix.names"].length === 8 ? V["outputmix.names"] : Array(8).fill("");
+    if (dec.kind === "value" && dec.idx.length === 1 && dec.idx[0] < 8) cur[dec.idx[0]] = String(dec.raw ?? "");
+    else if (dec.pairs && dec.pairs.length) for (const [i, v] of dec.pairs) { if (i < 8) cur[i] = String(v ?? ""); }
+    else return;   /* the old single string (before 5.27) */
+    V["outputmix.names"] = cur; this.markDirty("outputmix.names");
+    const ui = Array.from({ length: 8 }, (_, i) => ((V["ui.outnames"] || [])[i] || ""));
+    let ch = false;
+    cur.forEach((n, i) => { const t = String(n || "").trim(); if (!t || /^out\s*\d$/i.test(t)) return; if (ui[i] !== t.toUpperCase()) { ui[i] = t.toUpperCase(); ch = true; } });
+    if (ch) { setV("ui.outnames", [], ui); saveSoon(); }
+  },
   applySetting(dec) {
     if (!dec || dec.empty || !V) return;
     const sc = BY_ID.get(dec.id); if (!sc) return;
@@ -847,6 +891,7 @@ const nova = {
       case "drive.time.elapsed": { const s = NOVA.hms(dec.raw); if (s != null && this.state === "RECORDING") this.elapsed = s; return; }
       case "status.text": V[k] = String(dec.raw || ""); parseDriveStatus(V[k]); this.markDirty(k); return;
       case "metadata.history": this.applyHistory(dec); return;
+      case "outputmix.names": this.outNamesIn(dec); return;
       case "mp3.record.file": case "mp3.record.metadata": if (dec.kind === "table") this.recReport(dec.table); return;
       case "trackmix.which": if (dec.kind === "value") this.which.track = dec.raw; break;
       case "outputmix.which": if (dec.kind === "value") this.which.out = dec.raw; break;
@@ -1041,6 +1086,10 @@ const nova = {
     if (k === "scene.current" || k === "take.current") { this.sendCurrentTake(k === "scene.current" ? "scene" : "take", val); return; }
     const mode = SEND.get(k);
     if (!mode && QUIET.has(k)) return;
+    if ((k === "outputmix.names" && !this.has("outnames")) || (k === "output.level" && !this.has("outlevel"))) {
+      if (!this.notSent.has(k)) { this.notSent.add(k); logAll("ev", `${sc.n}: kept on the remote only (needs Nova firmware ${k === "output.level" ? "5.28" : "5.27"} or later).`); }
+      return;
+    }
     /* Input settings are written in a 32-entry list (live session 12, Oct 28: trim [N] landed on input N − 10 for
        N = 16–31; 6–15 did nothing; Analog 1 = 0 works as is): 0–3 Analog, 4–5 Return, 16–23 AES 1–8, 24–31 RX 1–8.
        Reports keep the 22-entry list. So inputs 6–21 go out as +10, in the 32-entry size. */
@@ -1061,7 +1110,8 @@ const nova = {
     for (let j = 0; j < idx.length; j++) if (dims[j] != null && idx[j] >= dims[j]) { logAll("ev", `${sc.n}${idxText(idx)}: the Nova doesn't have this one, so it wasn't sent.`); return; }
     let value = val, shown = JSON.stringify(val);
     /* Nov 3: names follow the recorder's name editor (22 characters, its keyboard's characters), whoever sent them. */
-    if (NAME_KEYS.has(k)) { value = cleanName(val); shown = JSON.stringify(value); }
+    if (NAME_KEYS.has(k)) { value = cleanName(val, k); shown = JSON.stringify(value); }
+    else if (sc.t === "Text") { value = asciiText(val, k.startsWith("note.") ? NOTE_MAX : 40); shown = JSON.stringify(value); }
     if (sc.t === "Number") { if (PLUS_ONE.has(k)) value -= 1; if (sc.s < 1) value = Math.round(value / sc.s); }
     if (MATRIX.has(k)) {
       value = routeOut(val); shown = ["off", "pre-fade", "", "post-fade"][value];
@@ -1110,7 +1160,7 @@ const nova = {
         continue;
       }
       const text = [];
-      for (const [key, v] of [["scene", r.scene], ["note", r.note], ["take", r.take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(String(v || ""), "latin1"), 0);
+      for (const [key, v] of [["scene", r.scene], ["note", r.note], ["take", r.take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(asciiText(v, key === "note" ? NOTE_MAX : 40), "latin1"), 0);
       const data = Buffer.from([58, 0, 5, 1, size, 1, r.seg, ...text, 0]);   /* NovaTouch ends the table with one more 00 */
       this.write(NOVA.CMD.SETTING, data, `→ Nova  SET  58 METADATA_HISTORY [segment ${r.seg + 1}: row ${r.seg} of ${size}] = ${r.scene}/${r.take} note ${JSON.stringify(r.note || "")}  (as NovaTouch sends it)`);
       const seg = r.seg, want = { ...r };
@@ -1132,7 +1182,7 @@ const nova = {
      names, so the note goes out as a take-list edit: while recording, for the file the Nova reported at REC (161);
      when stopped, for the newest take (the Nova's "current take" then). Scene and take are sent as the Nova has them. */
   sendCurrentTake(field, val) {
-    const v = String(val ?? "").slice(0, 40), what = { note: "Note", scene: "Scene", take: "Take" }[field];
+    const v = asciiText(val, field === "note" ? NOTE_MAX : 40), what = { note: "Note", scene: "Scene", take: "Take" }[field];
     const rec = this.state === "RECORDING", rf = get("ui.recfile");
     const newest = this.history.size ? Math.max(...this.history.keys()) : null;
     const serial = rec && rf && +rf.file > 0 ? +rf.file - 1 : newest;
@@ -1152,7 +1202,7 @@ const nova = {
     cur[field] = v;
     if (rec && rf && field !== "note") { const nrf = { ...rf, [field]: v }; setV("ui.recfile", [], nrf); }
     const text = [];
-    for (const [key, x] of [["scene", cur.scene], ["note", cur.note], ["take", cur.take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(String(x || ""), "latin1"), 0);
+    for (const [key, x] of [["scene", cur.scene], ["note", cur.note], ["take", cur.take]]) text.push(...Buffer.from(key, "latin1"), 0, ...Buffer.from(asciiText(x, key === "note" ? NOTE_MAX : 40), "latin1"), 0);
     this.write(NOVA.CMD.SETTING, Buffer.from([58, 0, 5, 1, size, 1, serial, ...text, 0]),
       `→ Nova  SET  58 METADATA_HISTORY [file ${String(serial + 1).padStart(3, "0")}, rolling: row ${serial} of ${size}] = ${cur.scene}/${cur.take} note ${JSON.stringify(cur.note)}  (${field} of the current take)`);
   },
@@ -1236,6 +1286,35 @@ const nova = {
       setTimeout(() => this.write(NOVA.CMD.BUTTON, Buffer.from([btn, 0x80])), 120);
       this.pageButton(btn, true);
     }, at - Date.now());
+  },
+  /* Dec 9 (Zaxcom's notes, 5.27): a PC runs the transport with cEvent "transport.rec" / ".play" / ".stop"; the
+     Aria's key codes are what older firmware understands. */
+  transport(what, who) {
+    if (this.has("transport")) {
+      const was = this.state, expect = what === "rec" ? "RECORDING" : what === "stop" ? "STOPPED" : null;
+      this.event("transport." + what, `\u2192 Nova  transport.${what}${who ? "  (from " + who + ")" : ""}`);
+      if (expect) setTimeout(() => {
+        if (!this.connected) return;
+        if (expect === "RECORDING" && this.state !== "RECORDING") logAll("er", "The Nova didn't start recording after REC. Check the Link log (Setup \u203a Connection), and roll from the Aria or the Nova.");
+        if (expect === "STOPPED" && was === "RECORDING" && this.state === "RECORDING") logAll("er", "The Nova is still recording after STOP. Stop it from the Aria or the Nova.");
+      }, 2500);
+      return true;
+    }
+    if (what === "rec") return this.press(0x80, "REC", "RECORDING");
+    if (what === "stop") return this.press(0x81, "STOP", "STOPPED");
+    logAll("ev", "PLAY needs Nova firmware 5.27 or later."); return false;
+  },
+  /* Dec 9 (Zaxcom's notes, 5.28): cEvent "txnames.send" makes the Nova send each track's name (first 8 characters,
+     upper case) to the transmitter on that track for 5 s. Needs the IFB module and a TX ID on the track; empty names
+     are skipped. Never cQRXTX 0x9F from a PC (it has blanked bodypack names). */
+  txNames(who) {
+    if (!this.connected) return "No Nova connected.";
+    if (this.listenOnly) return "Listen only is on.";
+    if (!this.loaded) return "Nova Relay is still reading the Nova's settings.";
+    if (!this.has("txnames")) return "Sending names to the transmitters needs Nova firmware 5.28 or later.";
+    this.event("txnames.send", `\u2192 Nova  txnames.send  (track names to the transmitters${who ? ", from " + who : ""})`);
+    logAll("ev", "Track names are going to the transmitters for the next 5 seconds (first 8 letters; tracks with no name are skipped).");
+    return true;
   },
   press(button, name, expect) {
     const was = this.state;
@@ -1453,7 +1532,7 @@ const novaRx = {
   setFreq(ch, mhz, who) {
     /* Dec 4 (Ferris: told that changing a frequency from a computer freezes a Nova on 5.26): not sent until that is
        ruled out; the Wireless page shows the frequencies read only. NOVA_RX_FREQ=1 turns sending back on (testing). */
-    if (process.env.NOVA_RX_FREQ !== "1") return "Change the Nova's receiver frequencies on the Nova itself for now (a frequency change from a computer is reported to freeze some Novas on 5.26).";
+    if (process.env.NOVA_RX_FREQ !== "1" && !nova.has("mrxfreq")) return "Change the Nova's receiver frequencies on the Nova itself for now (a frequency change from a computer is reported to freeze some Novas on 5.26).";
     const m = this.mods[ch >> 1], side = ch & 1, f = Math.round(mhz * 10);
     if (!(nova.fw >= 526)) return "The Nova needs firmware 5.26 or later for this.";
     if (!nova.connected || !nova.loaded) return "No Nova connected, or its settings are still being read.";
@@ -1658,8 +1737,15 @@ function onMessage(c, m) {
         setRaw(m.k, [rx], v); saveSoon(); broadcast({ t: "set", k: m.k, idx: [rx], val: v }, c);
         nova.znetSet(rx, v, c.name); break;
       }
+      const prevOut = m.k === "ui.outnames" ? Array.from({ length: 8 }, (_, i) => ((V["ui.outnames"] || [])[i] || "")) : null;
       setRaw(m.k, m.idx, m.val);
       if (!DEVICE_KEYS.has(m.k)) saveSoon();
+      if (prevOut && nova.connected && nova.loaded && nova.has("outnames")) {
+        /* Dec 9: a renamed output goes to the Nova too (5.27+); a cleared one goes back to the Nova's factory name */
+        const now = Array.from({ length: 8 }, (_, i) => ((V["ui.outnames"] || [])[i] || ""));
+        const max = ((nova.dims.get(21) || [])[0]) || 8;
+        now.forEach((n, i) => { if (n !== prevOut[i] && i < max) nova.send("outputmix.names", [i], n.trim() ? n : `Out ${i + 1}`); });
+      }
       broadcast({ t: "set", k: m.k, idx: m.idx, val: m.val }, c);
       if (nova.connected) { nova.send(m.k, m.idx, m.val); break; }
       if (m.log) logAll("tx", `${m.log}  (from ${c.name}; no Nova connected, so it's kept on the remote)`, c);
@@ -1667,8 +1753,10 @@ function onMessage(c, m) {
     case "cmd":
       if (typeof m.name !== "string") return;
       if (nova.connected) {
-        if (m.name === "RECORD") nova.press(0x80, "REC", "RECORDING");
-        else if (m.name === "STOP") nova.press(0x81, "STOP", "STOPPED");
+        if (m.name === "RECORD") nova.transport("rec", c.name);
+        else if (m.name === "STOP") nova.transport("stop", c.name);
+        else if (m.name === "PLAY") nova.transport("play", c.name);
+        else if (m.name === "TXNAMES") { const r = nova.txNames(c.name); if (r !== true) send(c, { t: "toast", text: r }); }
         else if (JAMS[m.name]) nova.write(NOVA.CMD.ACTION, Buffer.from(JAMS[m.name], "latin1"), `→ Nova  ${JAMS[m.name]}  (as NovaTouch sends it)`);
         else if (/^PFL \d+$/.test(m.name)) nova.pfl(+m.name.slice(4) - 1, c.name);
         else if (/^PFL FIX \d+$/.test(m.name)) { const ch = +m.name.slice(8) - 1; if (ch >= 0 && ch < 22) { if (nova.solo.has(ch)) nova.solo.delete(ch); else nova.solo.add(ch); logAll("ev", `PFL light for ${inName(ch)} corrected to ${nova.solo.has(ch) ? "on" : "off"} by ${c.name} (nothing sent to the Nova)`); broadcast({ t: "nova", nova: nova.status() }); } }
@@ -1747,6 +1835,8 @@ const API_HELP = [
   ["/api/status", "state, timecode, scene/take, tone, headphone preset, armed tracks"],
   ["/api/rec", "start recording (same as REC on the Aria)"],
   ["/api/stop", "stop"],
+  ["/api/play", "play (Nova firmware 5.27 or later)"],
+  ["/api/txnames", "send the track names to the transmitters (first 8 letters; Nova firmware 5.28 or later)"],
   ["/api/tone", "tone on/off  (also /api/tone/on, /api/tone/off)"],
   ["/api/hp/next", "next headphone preset that's on  (also /api/hp/prev, /api/hp/3)"],
   ["/api/arm/5", "arm or disarm track 5  (also /api/arm/5/on, /api/arm/5/off, /api/arm/all, /api/arm/none)"],
@@ -1799,7 +1889,7 @@ const faderPrev = {};
 function apiStatus() {
   const live = nova.connected ? nova : sim, hp = get("hpmix.preset") || 1;
   const armed = (get("record.tracks") || []).slice(0, 16).map(Boolean);
-  return { ok: true, recorder: nova.connected ? "nova" : "none", state: live.state, recording: live.state === "RECORDING",
+  return { feat: nova.feat(),  ok: true, recorder: nova.connected ? "nova" : "none", state: live.state, recording: live.state === "RECORDING",
     ...(VCGEN ? { boxPower: power.under ? "low" : power.since ? "was low" : power.known ? "ok" : "unknown" } : {}),
     tc: framesToTC(sim.genFrames, sim.fr()), elapsed: Math.floor(live.elapsed || 0),
     scene: get("scene.current") || "", take: get("take.current") || "", slate: `${get("scene.current") || ""}/${get("take.current") || ""}`,
@@ -1947,6 +2037,15 @@ function apiRoute(req, res, p) {
       onMessage(API_CLIENT, { t: "cmd", name: "RECORD" }); logAll("ev", "REC from the button API"); return later();
     case "stop":
       onMessage(API_CLIENT, { t: "cmd", name: "STOP" }); logAll("ev", "STOP from the button API"); return later();
+    /* Dec 9 (Zaxcom's notes): PLAY (5.27) and the track names to the transmitters (5.28) */
+    case "play":
+      if (!nova.connected) return out(409, { ok: false, error: "No Nova connected." });
+      if (!nova.has("transport")) return out(409, { ok: false, error: "PLAY needs Nova firmware 5.27 or later." });
+      onMessage(API_CLIENT, { t: "cmd", name: "PLAY" }); logAll("ev", "PLAY from the button API"); return later();
+    case "txnames": {
+      const r = nova.txNames("the button API");
+      return r === true ? later() : out(409, { ok: false, error: r });
+    }
     case "tone": {
       const v = a === "on" ? 1 : a === "off" ? 0 : (get("tone.enable") ? 0 : 1);
       apiSet("tone.enable", [], v); return later();

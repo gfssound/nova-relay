@@ -103,6 +103,13 @@ while time.time() - start < dur:
             if f[5] == 0x06 and RXON:
                 rx_asks += 1; rx_until = now + 3
                 if rx_asks == 1: note('receivers asked for (cMODEBYTES %s)' % f[6:].hex(' '))
+            fwn = float(FW) if FW else 0
+            if f[5] == 0x57:   # Dec 9: cEvent strings from Zaxcom's notes (5.27 transport, 5.28 caps? and txnames.send)
+                ev = f[6:].split(b'\0')[0].decode('latin1', 'replace'); note('cEvent ' + ev)
+                if ev == 'caps?' and fwn >= 5.28: os.write(m, pk(0x57, b'caps:transport,outnames,outlevel,txnames,mrx\0')); note('answered caps?')
+                if ev == 'transport.rec' and fwn >= 5.27 and pc: os.write(m, pk(0x58, b'mp3.record\0')); note('RECORDING (transport.rec)')
+                if ev == 'transport.stop' and fwn >= 5.27 and pc: os.write(m, pk(0x58, b'mp3.stop\0')); note('STOPPED (transport.stop)')
+            if f[5] == 0x54 and n == 0 and fwn >= 5.24 and pc and dump_at is None: dump_at = now + 0.2; note('empty cRequest: sending every setting again')
             if f[5] == 0x04: note('cCHANNEL to receiver %d: A %d B %d' % (f[4], struct.unpack('<i', f[6:10])[0], struct.unpack('<i', f[10:14])[0]))
             if f[5] == 0x20 and n > 1:                      # a hello with text
                 txt = f[6:].split(b'\0')[0].decode('latin1', 'replace')

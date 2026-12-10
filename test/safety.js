@@ -32,7 +32,7 @@ let fails = 0; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'
   const log2 = await p.evaluate(() => LOG.map(e => e.line).join('\n'));
   check(st2.boxPower === 'was low' && /power is back to normal/.test(log2) && /ran short/.test(warn2), `power back: boxPower=${st2.boxPower}, logged, Setup says it ran short`);
   const sel = await p.evaluate(() => document.getElementById('f-hello').value);
-  check(sel === 'touch', `Say hello as defaults to NovaTouch (${sel})`);
+  check(sel === 'own', `Say hello as defaults to Nova Relay's own PCnovaT-<version> (${sel})`);
   check(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' / ') : ''));
   await b.close(); srv.kill(); fake.kill(); await sleep(300); fs.rmSync(T, { recursive: true, force: true });
   console.log(fails ? `${fails} problem(s)` : 'all passed'); process.exit(fails ? 1 : 0);

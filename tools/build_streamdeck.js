@@ -37,6 +37,7 @@ const ICONS = {
   hpdial: `<circle cx="10" cy="11" r="6.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 8 a5 5 0 0 1 10 0" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="10" cy="11" r="1.6" fill="#fff"/>`,
   slate: `<rect x="7.5" y="1.5" width="5" height="9" rx="2.5" fill="#fff"/><path d="M5 9 a5 5 0 0 0 10 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="9.2" y="14" width="1.6" height="3" fill="#fff"/><rect x="6" y="17" width="8" height="1.6" fill="#fff"/>`,
   com: `<rect x="4.5" y="1.5" width="5" height="9" rx="2.5" fill="#fff"/><path d="M2 9 a5 5 0 0 0 10 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="6.2" y="14" width="1.6" height="3" fill="#fff"/><path d="M14 5 a4 4 0 0 1 0 6 M16.5 3 a7 7 0 0 1 0 10" fill="none" stroke="#fff" stroke-width="1.5"/>`,
+  txnames: `<rect x="6" y="6.5" width="8" height="11" rx="1.8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 6.5 V2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 10.5 H11.5 M8.5 13.5 H11.5" stroke="#fff" stroke-width="1.4"/>`,
   status: `<rect x="1.5" y="5" width="17" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><rect x="4" y="9" width="2.5" height="2" fill="#fff"/><rect x="8.7" y="9" width="2.5" height="2" fill="#fff"/><rect x="13.5" y="9" width="2.5" height="2" fill="#fff"/>`,
 };
 for (const [n, body] of Object.entries(ICONS))
@@ -73,6 +74,7 @@ const KEYS = {
   jam: renderKey({ top: "JAM", big: "TC", bigMax: 30 }),
   trimdial: renderKey({ top: "TRIM", big: "DIAL", bigMax: 30 }),
   hpdial: renderKey({ top: "HEADPHONES", big: "DIAL", bigMax: 30 }),
+  txnames: renderKey({ top: "NAMES", big: "\u2192 PACKS", bigMax: 30 }),
   status: renderKey({ top: "NOVA RELAY", big: "00:00:00", bigMax: 30 }),
 };
 for (const [n, svg] of Object.entries(KEYS)) W(path.join(PLUG, `imgs/keys/${n}.svg`), svg);
