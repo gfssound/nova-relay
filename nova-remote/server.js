@@ -493,7 +493,7 @@ const NAME_MAX = { "track.name": 16, "names.preset.name": 16, "hpmix.names": 6, 
 const NAME_KEYS = new Set(Object.keys(NAME_MAX));
 const cleanName = (v, k) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ()\-+#.@_,=?!$%^&*{}\[\];'\/"<>]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX[k] || 16);
 const NOTE_MAX = 30;
-const FEATURE_FW = { mrx: 526, transport: 527, outnames: 527, outlevel: 528, txnames: 528, mrxfreq: 528 };
+const FEATURE_FW = { mrx: 526, transport: 527, outnames: 527, outlevel: 528, txnames: 528, mrxfreq: 529 };   /* Dec 11 (Zaxcom, NovaRemote 0.94.1): cCHANNEL can crash 5.26-5.28; fixed in 5.29 */
 const CAP_NAMES = new Set(["transport", "outnames", "outlevel", "txnames", "mrx", "outmeters8"]);   /* the words caps? answers with */
 /* Other text for the Nova (scene, take, notes): printable ASCII only (accents become plain letters). */
 const asciiText = (v, max) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "").slice(0, max || 40);
@@ -1530,9 +1530,11 @@ const novaRx = {
   },
   /* a frequency from the Wireless page: RX n (0-7), MHz */
   setFreq(ch, mhz, who) {
-    /* Dec 4 (Ferris: told that changing a frequency from a computer freezes a Nova on 5.26): not sent until that is
-       ruled out; the Wireless page shows the frequencies read only. NOVA_RX_FREQ=1 turns sending back on (testing). */
-    if (process.env.NOVA_RX_FREQ !== "1" && !nova.has("mrxfreq")) return "Change the Nova's receiver frequencies on the Nova itself for now (a frequency change from a computer is reported to freeze some Novas on 5.26).";
+    /* Dec 4 (Ferris: told that changing a frequency from a computer freezes a Nova on 5.26): read only until it was
+       ruled out. Dec 11 (Zaxcom, docs and NovaRemote 0.94.1): confirmed, cCHANNEL from a computer can crash 5.26-5.28
+       ("RUNTIME ERROR ... task=DiskMan", power cycle needed); 5.29 fixes it. So it is sent only to 5.29 or later, with
+       no override. */
+    if (!nova.has("mrxfreq")) return "Changing the Nova's receiver frequencies from a computer needs Nova firmware 5.29 or later (on 5.26 to 5.28 it can crash the Nova). Change them on the Nova itself.";
     const m = this.mods[ch >> 1], side = ch & 1, f = Math.round(mhz * 10);
     if (!(nova.fw >= 526)) return "The Nova needs firmware 5.26 or later for this.";
     if (!nova.connected || !nova.loaded) return "No Nova connected, or its settings are still being read.";

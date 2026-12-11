@@ -6372,7 +6372,7 @@ const WX = (() => {
     function openFreq(i, from){
       closeFreq(); const c = CH[i];
       /* Dec 4 (Ferris: a frequency change from a computer is reported to freeze a Nova on 5.26): read only for the Nova's receivers */
-      if(dev === "nova" && !novaFeat("mrxfreq")){ toast("Changing the Nova's receiver frequencies from here needs Nova firmware 5.28 or later; change them on the Nova itself."); return; }   /* Dec 9: allowed again from 5.28 (Ferris) */
+      if(dev === "nova" && !novaFeat("mrxfreq")){ toast("Changing the Nova's receiver frequencies from here needs Nova firmware 5.29 or later (5.26 to 5.28 can crash); change them on the Nova itself."); return; }   /* Dec 9: allowed from 5.28 (Ferris); Dec 11: 5.29, Zaxcom found 5.26-5.28 can crash */
       fpop = document.createElement("div"); fpop.className = "wx-fp"; fpop.setAttribute("role", "dialog"); fpop.setAttribute("aria-label", `Frequency for ${c.label}`);
       fpop.innerHTML = `<div class="fh"><b>${c.label}</b><span>${esc(c.off ? "No transmitter" : c.name)}</span></div>
         <div class="fr"><button type="button" class="fdn" aria-label="Down 0.1 MHz">−</button><input type="text" inputmode="decimal" aria-label="Frequency in MHz" value="${c.freq}"><button type="button" class="fup" aria-label="Up 0.1 MHz">+</button><span class="u">MHz</span></div>

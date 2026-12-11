@@ -2,7 +2,8 @@
    5.28: caps? asked once the settings are read and its answer reaches the page; REC/STOP/PLAY go as cEvent
    transport.* (not the Aria's key codes); a renamed output goes out as setting 21; an output level as setting 165;
    /api/txnames sends cEvent txnames.send; Reload from Nova sends an empty cRequest and the settings come again;
-   track names are cut at 16 and headphone names at 6; a receiver frequency goes out (cCHANNEL).
+   track names are cut at 16 and headphone names at 6; a receiver frequency is refused (5.26-5.28 can crash).
+   5.29: the same, and a receiver frequency goes out (cCHANNEL).
    5.26: none of that: REC is the Aria key code, /api/txnames and /api/play are refused, no caps?, frequency refused. */
 const { spawn } = require('child_process'); const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const DIR = __dirname, ROOT = path.join(DIR, '..'); const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -29,10 +30,10 @@ async function run(fw, port) {
   await sleep(2500);
   const feat = await pg.evaluate(() => (cart.nova || {}).feat || {});
   const hello = (sent(out).find(f => f.cmd === 0x20) || { data: Buffer.alloc(0) }); const helloT = text(hello);
-  if (fw === '5.28') {
-    check(/^PCnovaT-0\.\d+\.\d+#01\.01$/.test(helloT) && !/0\.92\.03/.test(helloT), `5.28: hello is PCnovaT with Relay's own version (${helloT})`);
-    check(sent(out).some(f => f.cmd === 0x57 && text(f) === 'caps?'), '5.28: caps? asked after the settings were read');
-    check(feat.transport && feat.outnames && feat.outlevel && feat.txnames && feat.mrxfreq, `5.28: the page knows what this Nova can do (${JSON.stringify(feat)})`);
+  if (fw !== '5.26') {
+    check(/^PCnovaT-0\.\d+\.\d+#01\.01$/.test(helloT) && !/0\.92\.03/.test(helloT), `${fw}: hello is PCnovaT with Relay's own version (${helloT})`);
+    check(sent(out).some(f => f.cmd === 0x57 && text(f) === 'caps?'), `${fw}: caps? asked after the settings were read`);
+    check(feat.transport && feat.outnames && feat.outlevel && feat.txnames && !!feat.mrxfreq === (fw === '5.29'), `${fw}: the page knows what this Nova can do (${JSON.stringify(feat)})`);
   } else {
     check(!sent(out).some(f => f.cmd === 0x57 && text(f) === 'caps?'), '5.26: no caps? (firmware before 5.28 doesn\'t answer)');
     check(feat.mrx && !feat.transport && !feat.txnames && !feat.outlevel, `5.26: only the receivers (${JSON.stringify(feat)})`);
@@ -43,11 +44,11 @@ async function run(fw, port) {
   const st1 = (await get(port, '/api/status')).j;
   await get(port, '/api/stop'); await sleep(1200);
   const tr = sent(out).slice(n0);
-  if (fw === '5.28') {
-    check(tr.some(f => f.cmd === 0x57 && text(f) === 'transport.rec') && tr.some(f => f.cmd === 0x57 && text(f) === 'transport.stop') && !tr.some(f => f.cmd === 0x25), '5.28: REC and STOP go as cEvent transport.rec / transport.stop, no Aria key codes');
-    check(st1 && st1.recording, '5.28: the Nova reports recording after transport.rec');
+  if (fw !== '5.26') {
+    check(tr.some(f => f.cmd === 0x57 && text(f) === 'transport.rec') && tr.some(f => f.cmd === 0x57 && text(f) === 'transport.stop') && !tr.some(f => f.cmd === 0x25), `${fw}: REC and STOP go as cEvent transport.rec / transport.stop, no Aria key codes`);
+    check(st1 && st1.recording, `${fw}: the Nova reports recording after transport.rec`);
     const pl = await get(port, '/api/play'); await sleep(500);
-    check(pl.code === 200 && sent(out).some(f => f.cmd === 0x57 && text(f) === 'transport.play'), '5.28: /api/play sends transport.play');
+    check(pl.code === 200 && sent(out).some(f => f.cmd === 0x57 && text(f) === 'transport.play'), `${fw}: /api/play sends transport.play`);
   } else {
     check(tr.some(f => f.cmd === 0x25 && f.data[0] === 0x80) && !tr.some(f => f.cmd === 0x57 && /^transport/.test(text(f))), '5.26: REC is the Aria key code (cKey 80), no transport cEvent');
     const pl = await get(port, '/api/play');
@@ -63,27 +64,29 @@ async function run(fw, port) {
   const tn = byId(7).map(d => d.raw).find(v => typeof v === 'string'), hp = byId(42).map(d => d.raw).find(v => typeof v === 'string');
   check(tn === 'ABCDEFGHIJKLMNOP', `${fw}: a 21-letter track name goes out cut to 16 (${JSON.stringify(tn)})`);
   check(hp === 'DIRECT', `${fw}: a headphone preset name goes out cut to 6 (${JSON.stringify(hp)})`);
-  if (fw === '5.28') {
+  if (fw !== '5.26') {
     const on = byId(21).find(d => d.raw === 'CAMERA A FEED');
-    check(on && on.idx[0] === 0, `5.28: renamed OUT 1 goes out as setting 21 [0] (${JSON.stringify(byId(21).map(d => [d.idx, d.raw]))})`);
+    check(on && on.idx[0] === 0, `${fw}: renamed OUT 1 goes out as setting 21 [0] (${JSON.stringify(byId(21).map(d => [d.idx, d.raw]))})`);
     const want = await pg.evaluate(() => get('output.level', [1])); const lv = byId(165).find(d => d.idx[0] === 1);
-    check(lv && lv.raw === want, `5.28: an OUT 2 level change goes out as setting 165 [1] (${JSON.stringify(byId(165).map(d => [d.idx, d.raw]))})`);
+    check(lv && lv.raw === want, `${fw}: an OUT 2 level change goes out as setting 165 [1] (${JSON.stringify(byId(165).map(d => [d.idx, d.raw]))})`);
     const tx = await get(port, '/api/txnames'); await sleep(400);
-    check(tx.code === 200 && sent(out).some(f => f.cmd === 0x57 && text(f) === 'txnames.send'), '5.28: /api/txnames sends cEvent txnames.send');
+    check(tx.code === 200 && sent(out).some(f => f.cmd === 0x57 && text(f) === 'txnames.send'), `${fw}: /api/txnames sends cEvent txnames.send`);
     await pg.evaluate(() => { go('names'); }); await sleep(400);
     const btn = await pg.$('text=Send Names to Transmitters');
-    check(!!btn, '5.28: Track Names shows Send Names to Transmitters');
+    check(!!btn, `${fw}: Track Names shows Send Names to Transmitters`);
     await pg.evaluate(() => { selOut = 1; routeMode = 'outputs'; go('routing'); }); await sleep(400);
-    check(await pg.evaluate(() => !!document.querySelector('[aria-label="OUT 2 level"] [aria-pressed="true"]')), '5.28: Routing › Outputs shows the level, with the chosen level lit for OUT 2');
+    check(await pg.evaluate(() => !!document.querySelector('[aria-label="OUT 2 level"] [aria-pressed="true"]')), `${fw}: Routing › Outputs shows the level, with the chosen level lit for OUT 2`);
     /* reload */
     const n2 = sent(out).length;
     await pg.evaluate(() => net.send({ t: 'novaReload' })); await sleep(3500);
     const nx = fs.readFileSync(out, 'utf8');
-    check(sent(out).slice(n2).some(f => f.cmd === 0x54 && f.data.length === 0) && /empty cRequest: sending every setting again/.test(nx), '5.28: Reload from Nova sends an empty cRequest and the Nova sends its settings again');
+    check(sent(out).slice(n2).some(f => f.cmd === 0x54 && f.data.length === 0) && /empty cRequest: sending every setting again/.test(nx), `${fw}: Reload from Nova sends an empty cRequest and the Nova sends its settings again`);
     /* receiver frequency allowed */
     await pg.evaluate(() => set('ui.exp.wireless', [], 1)); await sleep(3000);
     await pg.evaluate(() => net.send({ t: 'rxFreq', ch: 2, mhz: 561.4 })); await sleep(1200);
-    check(/cCHANNEL to receiver 1/.test(fs.readFileSync(out, 'utf8')), '5.28: a receiver frequency change goes out (cCHANNEL)');
+    const sentCh = sent(out).some(f => f.cmd === 0x04);
+    if (fw === '5.29') check(sentCh && /cCHANNEL to receiver 1/.test(fs.readFileSync(out, 'utf8')), '5.29: a receiver frequency change goes out (cCHANNEL)');
+    else check(!sentCh && await pg.evaluate(() => __t.some(m => /5\.29/.test(m))), '5.28: a receiver frequency change is refused and no cCHANNEL is sent (5.26-5.28 can crash)');
   } else {
     check(!byId(21).length && !byId(165).length, '5.26: output name and level stay on the remote');
     const tx = await get(port, '/api/txnames');
@@ -97,6 +100,7 @@ async function run(fw, port) {
 }
 (async () => {
   await run('5.28', 8271);
+  await run('5.29', 8273);
   await run('5.26', 8272);
   console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
