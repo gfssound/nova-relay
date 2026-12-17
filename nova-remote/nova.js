@@ -83,7 +83,7 @@ class Parser {
       if (b.length - i < 6 + len) break;
       let sum = 0; for (let j = i + 2; j < i + 6 + len; j++) sum = (sum + b[j]) & 0xff;
       if (sum !== b[i + 1]) { i++; this.bad++; continue; }
-      const msg = { cmd: b[i + 5], data: Buffer.from(b.subarray(i + 6, i + 6 + len)), src: b[i + 3] };
+      const msg = { cmd: b[i + 5], data: Buffer.from(b.subarray(i + 6, i + 6 + len)), src: b[i + 3], dst: b[i + 4] };
       i += 6 + len;
       try { this.onMessage(msg); } catch (e) { console.error("Nova message handler:", e); }
     }

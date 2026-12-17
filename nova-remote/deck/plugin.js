@@ -246,7 +246,7 @@ const DRAW = {
   status(st, k) {
     if (!st) return renderKey({ top: "NOVA RELAY", big: "--:--:--", bigColor: C.dim, bigMax: 30, bottom: offline(k) });
     const rec = st.recording;
-    return renderKey({ bg: rec ? C.recDark : C.bg, border: rec ? C.rec : null, top: rec ? "● REC " + mmss(st.elapsed) : st.recorder === "nova" ? "STOPPED" : "NO NOVA",
+    return renderKey({ bg: rec ? C.recDark : C.bg, border: rec ? C.rec : null, top: rec ? "● REC " + mmss(st.elapsed) : st.recorder === "nova" ? (st.sim ? "SIMULATED" : "STOPPED") : "NO NOVA",   /* Dec 16: the simulated Nova says so */
       /* Hours, minutes, seconds: frames can't be read at two updates a second, and leaving them out makes the time bigger. */
       topColor: rec ? "#ffb3b6" : st.recorder === "nova" ? C.dim : "#e0a030", big: (st.tc || "--:--:--").slice(0, 8), bigMax: 30,
       bottom: k.msg || (st.slate && st.slate !== "/" ? `Sc ${st.scene}  Tk ${st.take}` : ""), bottomColor: C.fg });
@@ -477,7 +477,7 @@ function flash(ctx, msg, ms = 1500) {
 /* Tell any open settings panel how the link to Nova Relay is doing. */
 function connText() {
   const at = baseUrl();
-  if (reach === "ok") return { ok: true, text: `Connected to Nova Relay${status.version ? " " + status.version : ""} at ${at}. ${status.recorder === "nova" ? "The Nova is connected." : "No Nova connected to it right now."}` };
+  if (reach === "ok") return { ok: true, text: `Connected to Nova Relay${status.version ? " " + status.version : ""} at ${at}. ${status.recorder === "nova" ? (status.sim ? "It is running the simulated Nova (no hardware)." : "The Nova is connected.") : "No Nova connected to it right now."}` };
   if (reach === "nosetup") return { ok: false, text: `Nova Relay is running at ${at} but hasn't been opened yet. Open it once on any device.` };
   if (reach === "unknown") return { ok: false, text: `Looking for Nova Relay at ${at}…` };
   return { ok: false, text: `Can't reach Nova Relay at ${at} (${lastError}). Is it running? If it's on another computer, type the address from Nova Relay › Setup › Help.` };

@@ -108,12 +108,15 @@ try {
 } catch (_) { /* first run */ }
 
 let saveT = null;
+/* Dec 16: while the simulated Nova is connected, the real setup's Nova values are what gets saved (see SIM below) */
+let simKeep = null;
+const savedVal = k => simKeep && Object.prototype.hasOwnProperty.call(simKeep.V, k) ? simKeep.V[k] : V[k];
 function saveSoon() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     if (!V) return;
     const out = {};
-    for (const k in V) if (!DEVICE_KEYS.has(k)) out[k] = V[k];
+    for (const k in V) if (!DEVICE_KEYS.has(k)) out[k] = savedVal(k);
     const tmp = STATE_FILE + ".tmp";
     fs.writeFile(tmp, JSON.stringify({ app: "nova-remote", version: VERSION, saved: new Date().toISOString(), V: out }), err => {
       if (err) return console.error("Could not save settings:", err.message);
@@ -274,7 +277,11 @@ let serialHandle = null, rxBuf = [], rxStart = 0, rxT = null, captureStream = nu
 /* Every capture line also goes into the rolling 30-minute capture (Nov 18), across port re-openings. */
 function capWrite(line) { diag.capLine(line); if (captureStream) captureStream.write(line); }
 
-function listPorts() {
+/* Dec 16: the simulated Nova is always offered last in the port list; auto-connect never picks it */
+const SIMNOVA = require("./simnova.js");
+const SIM_PORT = { path: SIMNOVA.SIM_PATH, label: "Simulated Nova (no hardware, for trying Nova Relay and the Stream Deck)" };
+const listPorts = () => listRealPorts().then(l => [...l, SIM_PORT]);
+function listRealPorts() {
   return new Promise(resolve => {
     if (SerialPortLib) {
       SerialPortLib.SerialPort.list().then(l => resolve(l.map(p => ({ path: p.path, label: [p.path, p.manufacturer, p.friendlyName].filter(Boolean).join(" · ") }))), () => resolve([]));
@@ -337,6 +344,7 @@ function closeSerial(quiet) {
   flushRx();
   const h = serialHandle; serialHandle = null; nova.stop();
   try { if (h) h.close(); } catch (_) { }
+  if (h && h.sim) endSim();
   if (captureStream) { captureStream.end(); captureStream = null; }
   if (!quiet) { serial.status = "closed"; serial.error = null; broadcast({ t: "serial", serial }); logAll("ev", "Serial port closed"); }
 }
@@ -354,6 +362,7 @@ async function openSerial(p, baud, parity) {
   broadcast({ t: "serial", serial });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   serial.capture = path.join(DATA, `serial-capture-${stamp}.log`);
+  if (p === SIMNOVA.SIM_PATH) return openSim();
   try {
     if (SerialPortLib) {
       await new Promise((resolve, reject) => {
@@ -403,6 +412,38 @@ async function openSerial(p, baud, parity) {
   }
 }
 
+/* ---------------------------------------------------------------- simulated Nova (Dec 16)
+   Ferris: "add a simulation option in connection ... test stream deck setup but don't have my Nova with me". Picking
+   "Simulated Nova" in Setup › Connection opens simnova.js in place of a serial port: Nova Relay talks to it with the same
+   messages as to a real Nova. While it's on, nothing real is changed: the Nova's values in the saved setup, the take
+   list, the take-file details and take edits, the remembered port, Nova model and the "since last session" snapshot
+   stay as they were, and when it's closed (or another port is opened) the remote's Nova values and take list are put
+   back. Stream Deck and other Nova Relay settings made meanwhile are kept. No capture file is written. */
+const SIM_KEYS = () => new Set([...SCHEMA.map(x => x.k), "metadata.history", "ui.scenetakes", "ui.recfile", "ui.rxfreq", "ui.znettrim", "ui.txstate", "ui.outnames"]);
+const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+function openSim() {
+  if (!simKeep) {
+    const keys = SIM_KEYS(), Vb = {};
+    for (const k of keys) if (V && Object.prototype.hasOwnProperty.call(V, k)) Vb[k] = clone(V[k]);
+    simKeep = { V: Vb, keys, takeFiles: clone(takeFiles), historyEdits: clone(historyEdits), history: new Map([...nova.history].map(([k, r]) => [k, clone(r)])), model: nova.model, fw: nova.fw };
+  }
+  const sn = new SIMNOVA.SimNova(onSerialData);
+  serialHandle = { sim: sn, close: () => sn.close(), write: b => sn.write(b) };
+  Object.assign(serial, { capture: null, sim: true, status: "open" });
+  broadcast({ t: "serial", serial });
+  logAll("ev", `Simulated Nova (${SIMNOVA.MODEL}, no hardware): Nova Relay talks to it as to a real Nova. Nothing reaches a real Nova, and nothing in your saved setup or take list is changed; when you close it they're put back. Aria-only keys (faders, PFL, input pages) need the real Aria.`);
+  nova.start();
+}
+function endSim() {
+  const k0 = simKeep; if (!k0) return;
+  simKeep = null; serial.sim = false;
+  for (const k of k0.keys) if (Object.prototype.hasOwnProperty.call(k0.V, k)) { V[k] = k0.V[k]; nova.markDirty(k); }
+  takeFiles = k0.takeFiles; historyEdits = k0.historyEdits; nova.history = k0.history;
+  nova.model = k0.model; nova.fw = k0.fw; nova.caps = null;
+  saveSoon(); broadcast({ t: "nova", nova: nova.status() });
+  logAll("ev", "Simulated Nova closed. The remote's Nova settings and take list are back as they were.");
+}
+
 /* ---------------------------------------------------------------- Nova link
    Once the serial port is open, the cart says hello to the Nova about once a second (as NovaTouch does).
    The Nova answers with its whole setup and then streams meters, timecode and take changes for as long
@@ -431,11 +472,11 @@ const TAKES_FILE = path.join(DATA, "take-files.json");
 let takeFiles = {};
 try { takeFiles = JSON.parse(fs.readFileSync(TAKES_FILE, "utf8")) || {}; } catch (_) { }
 let takeFilesT = null;
-function saveTakeFiles() { clearTimeout(takeFilesT); takeFilesT = setTimeout(() => {
+function saveTakeFiles() { if (simKeep) return; clearTimeout(takeFilesT); takeFilesT = setTimeout(() => {
   const keys = Object.keys(takeFiles); if (keys.length > 3000) for (const k of keys.slice(0, keys.length - 3000)) delete takeFiles[k];
   try { fs.writeFileSync(TAKES_FILE, JSON.stringify(takeFiles)); } catch (e) { logAll("ev", "Couldn't save take file details: " + e.message); } }, 500); }
 const takeKey = (folder, serial) => `${folder || ""}|${serial}`;
-function saveHistoryEdits() { try { fs.writeFileSync(HIST_EDITS_FILE, JSON.stringify(historyEdits, null, 1)); } catch (e) { logAll("ev", "Couldn't save take history edits: " + e.message); } }
+function saveHistoryEdits() { if (simKeep) return; try { fs.writeFileSync(HIST_EDITS_FILE, JSON.stringify(historyEdits, null, 1)); } catch (e) { logAll("ev", "Couldn't save take history edits: " + e.message); } }
 /* Nov 15: which hello a session starts with: "touch" (PCnovaT-0.92.03, the default: the Nova's Touch licence covers it) or
    "own" (PCnovaRemote-…, gets the Nova's demo limit on the direct cable). The afternoon's freezes were the Pi's power
    supply, not the hello (Ferris, 22:29: on a better supply it connects; with our own hello "Demo mode still appears"). */
@@ -646,8 +687,10 @@ const nova = {
     if (this.connected === on) return;
     this.connected = on;
     if (on) {
-      if (savedHello !== this.helloText || savedPort !== serial.path) { savedHello = this.helloText; savedPort = serial.path; saveLink(); }
-      auto.found(serial.path);
+      if (!simKeep) {
+        if (savedHello !== this.helloText || savedPort !== serial.path) { savedHello = this.helloText; savedPort = serial.path; saveLink(); }
+        auto.found(serial.path);
+      }
       logAll("ev", `Nova link: connected${this.model ? " to " + this.model : ""}. Reading its settings before anything is sent…`);
       if (this.loadedEarly) { const how = this.loadedEarly; setTimeout(() => this.markLoaded(how === true ? "" : how), 300); }
       if (!this.namesCleared && V) {
@@ -655,7 +698,7 @@ const nova = {
         this.namesCleared = true; V["input.name"] = Array(22).fill(""); this.markDirty("input.name");
       }
     } else {
-      if (this.loaded) try { diag.snapSave(snapValues(), this.model || savedModel); } catch (_) { }   /* the Nova as it was when the link went (Nov 18) */
+      if (this.loaded && !simKeep) try { diag.snapSave(snapValues(), this.model || savedModel); } catch (_) { }   /* the Nova as it was when the link went (Nov 18) */
       this.trk.fill(-120); this.out.fill(-120); this.inp.fill(-120); this.state = "STOPPED";
       /* Nov 18: back from a dropout, the Nova's settings are read again before anything is sent (the Nova sends them
          all to a computer it had dropped; if it didn't drop us, the full-set check asks it to). */
@@ -665,7 +708,7 @@ const nova = {
     broadcast({ t: "nova", nova: this.status() });
     sendLive(true);
   },
-  status() { return { fw: this.fw || null, feat: this.feat(), caps: this.caps ? [...this.caps] : null, power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
+  status() { return { sim: !!simKeep, fw: this.fw || null, feat: this.feat(), caps: this.caps ? [...this.caps] : null, power: VCGEN ? { ...power } : null, helloMode, listen: this.listenOnly, active: this.active, connected: this.connected,
     loading: (this.connected || this.loadPct != null) && this.active && !this.loaded && !this.listenOnly, loadPct: this.loadPct, model: this.model || savedModel, aria: this.aria, hello: this.helloText, conf: savedConf, solo: [...this.solo], pfl: this.pflMap(), held: { ...this.held }, buttons: { slate: true, com: savedButtons.com != null }, learning: this.learning ? this.learning.what : null }; },
   alive() { this.lastRx = performance.now(); this.noiseBytes = 0; if (!this.connected && this.active) this.setConnected(true); },
   /* LOADING (Nov 18, Ferris on a job, Pi on the direct cable: "Remote should always read current Nova settings first
@@ -686,7 +729,7 @@ const nova = {
     if (!this.connected) { this.loadedEarly = how || true; return; }   /* the settings came before the meters: done when they start */
     this.loaded = true; clearTimeout(this._loadT);
     if (this.fw >= 528 && !this.caps && !this.listenOnly) setTimeout(() => { if (this.connected && !this.caps) this.event("caps?", "\u2192 Nova  caps?  (what this firmware supports)"); }, 300);
-    setTimeout(() => { try { sinceLastSession(); } catch (e) { console.error("since last session:", e); } }, 50);
+    if (!simKeep) setTimeout(() => { try { sinceLastSession(); } catch (e) { console.error("since last session:", e); } }, 50);
     logAll("ev", `Nova link: the Nova's settings are read (${this.setIds ? this.setIds.size : 0} settings${how ? ", " + how : ""}). Nothing was sent to it but hellos${this.sentEarly ? ` and ${this.sentEarly} button press${this.sentEarly === 1 ? "" : "es"} from a device` : ""}. Changes go to the Nova from now on.`);
     broadcast({ t: "nova", nova: this.status() });
   },
@@ -773,7 +816,7 @@ const nova = {
         if (/^PC/.test(t)) { this.echo(d.length + 6); break; }
         const nm = t.match(/NOVA\w*\s+v[\d.]+(?:\s+sn\d+)?/), ar = t.match(/ARIA\s+[\d.]+/);
         let changed = false;
-        if (nm && nm[0] !== this.model) { this.model = nm[0]; changed = true; if (savedModel !== nm[0]) { savedModel = nm[0]; saveLink(); } }
+        if (nm && nm[0] !== this.model) { this.model = nm[0]; changed = true; if (savedModel !== nm[0] && !simKeep) { savedModel = nm[0]; saveLink(); } }
         /* Dec 3 (Zaxcom's NovaRemote 0.92.11 / 0.94.0 notes): the firmware decides how AES and RX input changes are
            numbered (5.24+ converts them itself) and whether the Nova forwards its receivers (5.26+). */
         const fv = nm && /v(\d+)\.(\d+)/.exec(nm[0]), fw = fv ? +fv[1] * 100 + +fv[2] : 0;
@@ -1891,7 +1934,7 @@ const faderPrev = {};
 function apiStatus() {
   const live = nova.connected ? nova : sim, hp = get("hpmix.preset") || 1;
   const armed = (get("record.tracks") || []).slice(0, 16).map(Boolean);
-  return { feat: nova.feat(),  ok: true, recorder: nova.connected ? "nova" : "none", state: live.state, recording: live.state === "RECORDING",
+  return { feat: nova.feat(),  ok: true, recorder: nova.connected ? "nova" : "none", sim: !!simKeep, state: live.state, recording: live.state === "RECORDING",
     ...(VCGEN ? { boxPower: power.under ? "low" : power.since ? "was low" : power.known ? "ok" : "unknown" } : {}),
     tc: framesToTC(sim.genFrames, sim.fr()), elapsed: Math.floor(live.elapsed || 0),
     scene: get("scene.current") || "", take: get("take.current") || "", slate: `${get("scene.current") || ""}/${get("take.current") || ""}`,
@@ -2359,7 +2402,7 @@ server.listen(PORT, localOnly() ? "127.0.0.1" : "0.0.0.0", () => {
     try { spawn(cmd, cargs, { stdio: "ignore", detached: true, windowsHide: true }).unref(); } catch (_) { }
   }
 });
-const saveNow = () => { if (saveT) { clearTimeout(saveT); saveT = null; if (V) { const out = {}; for (const k in V) if (!DEVICE_KEYS.has(k)) out[k] = V[k]; try { fs.writeFileSync(STATE_FILE, JSON.stringify({ app: "nova-remote", version: VERSION, saved: new Date().toISOString(), V: out })); } catch (_) { } } } };
+const saveNow = () => { if (saveT) { clearTimeout(saveT); saveT = null; if (V) { const out = {}; for (const k in V) if (!DEVICE_KEYS.has(k)) out[k] = savedVal(k); try { fs.writeFileSync(STATE_FILE, JSON.stringify({ app: "nova-remote", version: VERSION, saved: new Date().toISOString(), V: out })); } catch (_) { } } } };
 const shutdown = () => { closeSerial(true); saveNow(); process.exit(0); };
 process.on("SIGINT", shutdown); process.on("SIGTERM", shutdown);
 
@@ -2425,7 +2468,7 @@ function sinceLastSession() {
   }
   diag.snapSave(now, nova.model || savedModel);
 }
-setInterval(() => { if (nova.connected && nova.loaded) try { diag.snapSave(snapValues(), nova.model || savedModel); } catch (_) { } }, 15000).unref();
+setInterval(() => { if (nova.connected && nova.loaded && !simKeep) try { diag.snapSave(snapValues(), nova.model || savedModel); } catch (_) { } }, 15000).unref();
 
 /* 2 + 3. Saved captures and the problem report. */
 function saveCaptureFor(minutes, note, who) {

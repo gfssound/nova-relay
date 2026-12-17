@@ -67,6 +67,7 @@ button{cursor:pointer}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:var(--t-sm);background:var(--raised);white-space:nowrap}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .pill.warn i{background:var(--warn);box-shadow:0 0 6px var(--warn)}  /* shipped versions: no Nova connected */
+.pill.sim i{background:#1b6ec2;box-shadow:0 0 6px #1b6ec2}  /* Dec 16: the simulated Nova (Zaxcom blue) */
 
 
 /* transport bar */
@@ -1972,9 +1973,10 @@ function setCartStatus(on){
   /* Nov 18: while the Nova's settings are being read nothing is sent, and the pill says so */
   const ld = cart.nova && cart.nova.loading;
   pill.classList.toggle("loading", !!ld);
-  const nv = ld ? `Reading Nova${cart.nova.loadPct != null ? " " + cart.nova.loadPct + "%" : "…"}` : cart.nova && cart.nova.connected ? "Nova" : cart.nova && cart.nova.active ? "Nova?" : "No Nova";
+  const nv = ld ? `Reading Nova${cart.nova.loadPct != null ? " " + cart.nova.loadPct + "%" : "…"}` : cart.nova && cart.nova.connected ? (cart.nova.sim ? "Simulated Nova" : "Nova") : cart.nova && cart.nova.active ? "Nova?" : "No Nova";
   $("linkText").textContent = on ? `${nv} \u00b7 ${cart.devices} device${cart.devices === 1 ? "" : "s"}` : "Reconnecting to cart\u2026";
-  pill.title = ld ? "Reading the Nova's settings. Changes are held back until they're in, so nothing on the Nova is changed by what this page showed before." : cart.nova && cart.nova.connected ? `Connected to ${cart.nova.model || "the Nova"}` : cart.nova && cart.nova.active ? "Port open, waiting for the Nova to answer" : "No Nova connected: nothing is simulated; the remote fills in from the Nova when it connects";
+  pill.classList.toggle("sim", !!(cart.nova && cart.nova.sim && cart.nova.connected));
+  pill.title = cart.nova && cart.nova.sim && cart.nova.connected ? "Simulated Nova: no hardware. Close it in Setup › Connection." : ld ? "Reading the Nova's settings. Changes are held back until they're in, so nothing on the Nova is changed by what this page showed before." : cart.nova && cart.nova.connected ? `Connected to ${cart.nova.model || "the Nova"}` : cart.nova && cart.nova.active ? "Port open, waiting for the Nova to answer" : "No Nova connected: nothing is simulated; the remote fills in from the Nova when it connects";
 }
 let connectTimer = null;
 /* Nov 18: a page brought back from the browser's back/forward cache (Back to nova.local, an iPhone reopening the tab)
@@ -4253,7 +4255,8 @@ function cartPanel(){
   const reloadB = h("button", {type:"button", class:"btn", onclick:() => net.send({t:"novaReload"})}, "Reload from Nova");
   const drawNova = () => {
     const nv = cart.nova || {};
-    novaSt.textContent = nv.listen && nv.active ? `Listen only: nothing is sent to the Nova. ${nv.connected ? "Data is arriving" : "Waiting for data"}; it's all in the Link log and the capture file.` : nv.connected ? `Connected to ${nv.model || "the Nova"}${nv.aria ? " through the " + nv.aria.replace("ARIA", "Aria") : ""}. Settings, names, arming, meters, timecode and takes come from the Nova; changes you make are sent to it (see the Link log in Setup › Connection).`
+    novaSt.textContent = nv.sim && nv.connected ? "Connected to the simulated Nova (no hardware; it acts like a Nova1 on firmware 5.29). REC, STOP, takes, names, tone, headphones, meters, timecode and receivers all work, so the Stream Deck can be tried; Aria-only keys (faders, PFL, input pages) can't. Nothing reaches a real Nova, and when you close it your saved setup and take list are put back as they were."
+      : nv.listen && nv.active ? `Listen only: nothing is sent to the Nova. ${nv.connected ? "Data is arriving" : "Waiting for data"}; it's all in the Link log and the capture file.` : nv.connected ? `Connected to ${nv.model || "the Nova"}${nv.aria ? " through the " + nv.aria.replace("ARIA", "Aria") : ""}. Settings, names, arming, meters, timecode and takes come from the Nova; changes you make are sent to it (see the Link log in Setup › Connection).`
       : nv.active ? "Port open. Waiting for the Nova to answer\u2026 Check that NovaTouch is closed and the Nova's RS-422 mode is Aria/Oasis."
       : cart.serial && cart.serial.auto ? "Looking for the Nova automatically (the Aria's USB port, 38400 baud, odd parity). Meanwhile the remote runs on the simulated recorder. If NovaTouch is open, close it."
       : "Not connected to a Nova; auto-connect is paused. Pick the port and press Connect. The remote is running on the simulated recorder.";
@@ -4261,7 +4264,7 @@ function cartPanel(){
   };
   const drawSerial = () => {
     const sp = cart.serial || {};
-    st.textContent = sp.status === "open" ? `Open: ${sp.path} at ${sp.baud} baud ${sp.parity ? "8" + sp.parity[0].toUpperCase() + "1" : ""} \u00b7 ${(sp.bytes || 0).toLocaleString()} bytes received. Raw bytes show in the Link log and are saved on the cart computer: ${sp.capture}`
+    st.textContent = sp.status === "open" && sp.sim ? "Open: Simulated Nova (no capture file)." : sp.status === "open" ? `Open: ${sp.path} at ${sp.baud} baud ${sp.parity ? "8" + sp.parity[0].toUpperCase() + "1" : ""} \u00b7 ${(sp.bytes || 0).toLocaleString()} bytes received. Raw bytes show in the Link log and are saved on the cart computer: ${sp.capture}`
       : sp.status === "error" ? `Couldn't use the port: ${sp.error}` : sp.status === "opening" ? "Opening\u2026" : "Closed.";
     openB.disabled = sp.status === "open"; closeB.disabled = sp.status !== "open";
     if(sp.baud) baudSel.value = String(sp.baud);
@@ -4278,7 +4281,7 @@ function cartPanel(){
     netRow,
     h("span", {class:"lbl"}, "Open on a phone or iPad (same Wi-Fi)"), urls,
     h("span", {class:"lbl"}, "Recorder link"),
-    h("p", {class:"hint keep"}, "Pick the Aria's port, or the Nova's own port on a direct cable, and connect (38400 baud, odd parity). Close NovaTouch first: only one program can use the port. Every session's raw traffic is also saved to a capture file on the cart computer."),
+    h("p", {class:"hint keep"}, "Pick the Aria's port, or the Nova's own port on a direct cable, and connect (38400 baud, odd parity). Close NovaTouch first: only one program can use the port. Every session's raw traffic is also saved to a capture file on the cart computer. No Nova with you? Pick Simulated Nova (last in the list) to try Nova Relay and the Stream Deck."),
     row("Port", portSel), row("Baud", baudSel), row("Parity", parSel),
     helloRow(),
     h("label", {class:"row", for:"f-listen"}, h("span", {class:"lbl"}, "Listen only"), h("span", {class:"flex"}, listenCk, h("span", {class:"hint keep"}, "Send nothing to the Nova (no hello, no changes); just record what it sends. For tapping a Nova plugged straight into the computer."))),
