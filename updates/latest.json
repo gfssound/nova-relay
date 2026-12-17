@@ -1,13 +1,17 @@
 {
- "version": "0.6.17",
- "file": "Nova-Relay-0.6.17-update.zip",
- "sha256": "a638872e7d82c9f8cd090447611cb4292bd68c9af795937c0a7661b21086bc1b",
- "size": 2694379,
- "date": "2026-12-07",
+ "version": "0.6.18",
+ "file": "Nova-Relay-0.6.18-update.zip",
+ "sha256": "e57110345d7842306a0340b0c05363ce8bce189a612a2396e27d655e80591069",
+ "size": 2738111,
+ "date": "2026-12-17",
  "notes": [
-  "Metadata: a scene or take changed under Current Take while recording now goes on the rolling take on the Nova too (like the note); while stopped, on the last take",
-  "Metadata: going back to a scene already recorded sets the next take to its highest take + 1 (the Nova had been resetting it to 1)",
-  "Take history: the File column is now Segment",
-  "Updates: if the cart computer has lost its internet, Install says so in words, and a phone or iPad that still has internet downloads the update and sends it over"
+  "Simulated Nova: last in Setup › Connection's port list, for trying Nova Relay and the Stream Deck without a Nova. Nothing in your saved setup or take list changes; closing it puts them back",
+  "Stream Deck: REC and STOP can go in a Multi Action, where they act on the press (no hold). Plugin 1.5.5",
+  "Nova firmware 5.27+: REC, STOP and PLAY use Zaxcom's transport commands; output names are kept in the Nova too",
+  "Nova firmware 5.28+: output level (-35, -10 or 0 dBu) for OUT 1-6 on Routing › Outputs; Send Names to Transmitters on Track Names, the Stream Deck and /api/txnames",
+  "Wireless: changing the Nova's receiver frequencies needs Nova firmware 5.29 (Zaxcom found 5.26-5.28 can crash)",
+  "Names and notes follow Zaxcom's limits: track and preset names 16, headphone presets 6, output names 20, notes 30",
+  "Nova Relay now tells the Nova its own version when it connects (NovaTouch 0.92.03 is still a choice in Setup › Connection)",
+  "Reload from Nova is quicker on firmware 5.24 and later"
  ]
 }
