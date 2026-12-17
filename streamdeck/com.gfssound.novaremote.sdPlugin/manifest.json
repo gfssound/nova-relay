@@ -4,7 +4,7 @@
   "Description": "Keys for Nova Relay (Zaxcom Nova, through the Aria-8 or direct): transport, Slate and Com, logging (scene, take, notes), arming and arm sets, PFL, headphones, routing, input pages, jams, meters, receivers, drive/battery/mirror status, trim and headphone dials. Keys light up with the recorder's state.",
   "Author": "GFS Sound",
   "UUID": "com.gfssound.novaremote",
-  "Version": "1.5.4.0",
+  "Version": "1.5.5.0",
   "Icon": "imgs/plugin",
   "Category": "Nova Relay",
   "CategoryIcon": "imgs/category",
@@ -37,7 +37,7 @@
         "Keypad"
       ],
       "UserTitleEnabled": false,
-      "SupportedInMultiActions": false,
+      "SupportedInMultiActions": true,
       "States": [
         {
           "Image": "imgs/keys/rec",
@@ -54,7 +54,7 @@
         "Keypad"
       ],
       "UserTitleEnabled": false,
-      "SupportedInMultiActions": false,
+      "SupportedInMultiActions": true,
       "States": [
         {
           "Image": "imgs/keys/stop",

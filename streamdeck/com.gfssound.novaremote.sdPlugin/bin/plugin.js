@@ -518,17 +518,20 @@ function endHold(ctx, tooShort) {
   if (k.holdTimer) { clearInterval(k.holdTimer); k.holdTimer = null; k.progress = null; if (!k.fired && tooShort) flash(ctx, tooShort); else draw(ctx); }
 }
 
-function keyDown(ctx) {
+function keyDown(ctx, p) {
   const k = keys.get(ctx); if (!k) return;
   const s = k.settings || {}, what = kind(k.action);
+  /* Dec 16 (Ferris chose "Allow, act on press"): in a Multi Action, Stream Deck presses and releases each step at once,
+     so a hold can never finish there; REC and STOP act on the Multi Action key's press instead. */
+  const multi = !!((p && p.isInMultiAction) || k.multi);
   if (!status && what !== "status") { send("showAlert", ctx); flash(ctx, reach === "nosetup" ? "Open Nova Relay" : "No remote", 2000); pollSoon(); return; }
   switch (what) {
     case "rec":
-      if (s.hold === false) return call(ctx, "/api/rec");
+      if (s.hold === false || multi) return call(ctx, "/api/rec");
       return startHold(ctx, HOLD_REC, () => call(ctx, "/api/rec"));
     case "stop": {
       const mode = s.hold || "recording";
-      if (mode === "always" || (mode === "recording" && status.recording)) return startHold(ctx, HOLD_STOP, () => call(ctx, "/api/stop"));
+      if (!multi && (mode === "always" || (mode === "recording" && status.recording))) return startHold(ctx, HOLD_STOP, () => call(ctx, "/api/stop"));
       return call(ctx, "/api/stop");
     }
     case "txnames":
@@ -653,13 +656,13 @@ function onEvent(m) {
   const ctx = m.context, p = m.payload || {};
   switch (m.event) {
     case "willAppear":
-      keys.set(ctx, { action: m.action, device: m.device, controller: p.controller || "Keypad", settings: p.settings || {}, img: null, msg: "", msgUntil: 0, progress: null, holdTimer: null, fired: false, pi: false, talking: false });
+      keys.set(ctx, { action: m.action, device: m.device, controller: p.controller || "Keypad", settings: p.settings || {}, multi: !!p.isInMultiAction, img: null, msg: "", msgUntil: 0, progress: null, holdTimer: null, fired: false, pi: false, talking: false });
       autoNumber(ctx); draw(ctx);
       if (kind(m.action) === "meter") metersSoon(); if (!pollTimer && !polling) pollSoon();
       break;
     case "willDisappear": { const k = keys.get(ctx); if (k) { clearInterval(k.holdTimer); clearTimeout(k.repeatD); clearInterval(k.repeatT); if (k.talking) talkUp(ctx); } keys.delete(ctx); break; }
     case "didReceiveSettings": { const k = keys.get(ctx); if (k) { k.settings = p.settings || {}; k.img = null; draw(ctx); } break; }
-    case "keyDown": keyDown(ctx); break;
+    case "keyDown": keyDown(ctx, p); break;
     case "keyUp": keyUp(ctx); break;
     case "didReceiveGlobalSettings": {
       const g = p.settings || {};
